@@ -16,6 +16,7 @@
  */
 // new
 import RootDevice, { DeviceEvent as MIOTDeviceEvent } from './device/BasicDevice';
+import { CrossDeviceEvent as MIOTCrossDeviceEvent } from './device/CrossDeviceEvent';
 import ClassicBluetoothFactory, { ClassicBluetoothEvent as MIOTClassicBluetoothEvent } from './device/bluetooth/ClassicDevice';
 import BluetoothFactory from './device/bluetooth';
 import { BluetoothEvent as MIOTBluetoothEvent } from './device/bluetooth/BluetoothDevice';
@@ -29,14 +30,15 @@ import { AccelerometerChangeEvent as AccelerometerChangeEventNames } from './sys
 import { CompassChangeEvent as CompassChangeEventNames } from './system/compass';
 import { VolumeChangeEvent as VolumeChangeEventNames } from './system/volume';
 import { GyroscopeChangeEvent as GyroscopeChangeEventNames } from './system/gyroscope';
-import PackageInstance, { Entrance as Entrances, PackageEvent as PackageEventNames } from './Package';
-import { PrivacyEvent as PrivacyEventNames, CLOUD_PRIVACY_EVENT_TYPE , UserExpPlanEvent as UserExpPlanEventNames, USER_EXP_PLAN_EVENT_TYPE} from './utils/protocol-helper';
+import PackageInstance, { Entrance as Entrances, PackageEvent as PackageEventNames, PackageRoot } from './Package';
+import { PrivacyEvent as PrivacyEventNames, CLOUD_PRIVACY_EVENT_TYPE, UserExpPlanEvent as UserExpPlanEventNames, USER_EXP_PLAN_EVENT_TYPE } from './utils/protocol-helper';
 import { RootDeviceProperties } from "./Properties";
 import ResourcesPack from './resources';
 import ServiceInstance from './Service';
 import { SceneType as SceneTypeNames } from './service/scene';
 import DarkModeFactory from './darkmode';
-export const API_LEVEL = 10068
+import ReuseHelper from './utils/reuse-helper';
+export const API_LEVEL = 10121
 /**
  * 插件包基本配置
  * {@link module:miot/Package}
@@ -89,6 +91,13 @@ console.log(device);
  * @export
  */
 export const DeviceEvent = MIOTDeviceEvent;
+/**
+ * 跨设备事件，接收 crossDevice.getDeviceWifi().subscribeMessages 订阅到的消息
+ * {@link module:miot/device~CrossDeviceEvent}
+ * @since 10122(11.12)
+ * @export
+ */
+export const CrossDeviceEvent = MIOTCrossDeviceEvent;
 /**
  * 当前设备属性缓存
  * {@link module:miot/Properties}
@@ -171,10 +180,10 @@ import * as Utils from './utils';
  * @export
  */
 export default {
-  Device, DeviceEvent, Bluetooth, BluetoothEvent, ClassicBluetooth, ClassicBluetoothEvent,
+  Device, DeviceEvent, CrossDeviceEvent, Bluetooth, BluetoothEvent, ClassicBluetooth, ClassicBluetoothEvent,
   API_LEVEL, Package, PackageEvent, Entrance, DeviceProperties,
   Service, Host, System, HostEvent, Resources, ECCCrypto,
   SceneType,
   FileEvent, AudioEvent, MemoryWarningEvent,
-  Utils, DarkMode
+  Utils, DarkMode,
 };
