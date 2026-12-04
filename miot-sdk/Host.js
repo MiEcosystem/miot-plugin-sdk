@@ -708,5 +708,24 @@ export const HostEvent = {
    */
   h5RetentionPopUpWindowConfirmEvent: {
   },
+  /**
+   * 附近待配网设备变化事件，配合 Host.ui.getNearbyDevices 使用
+   * 每次推送的都是当前全量列表，不是增量
+   *
+   * @since 10122(11.12)
+   * @event
+   * @param {object} result
+   * @param {Array<object>} result.devices 设备列表，已按信号从强到弱排序
+   *   每项：{ deviceId: BLE MAC, model, productName（可能为空）, productImage（可能为空）, rssi }
+   * @param {boolean} result.finished false：扫描中；true：扫描结束，devices 为空不算错误
+   * @example
+   * const subscription = HostEvent.nearbyDevicesChanged.addListener(({ devices, finished }) => {
+   *   console.log(devices.length, finished);
+   * });
+   * // 页面卸载时
+   * subscription.remove();
+   */
+  nearbyDevicesChanged: {
+  },
 };
 buildEvents(HostEvent);

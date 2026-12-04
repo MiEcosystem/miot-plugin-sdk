@@ -421,8 +421,6 @@ const API_REPO = {
   '/v2/device/multi_check_device_version_v2': {}, // 批量检测设备固件版本 @since 10122(11.12)
   // 储能电站：电站与子设备关系管理
   '/v2/device/update_power_station_releation': {}, // 增加/删除电站与子设备关联 @since 10122(11.12)
-  '/user/del_owner_device_batch': {}, // 批量删除设备（删除电站返回 -1001 表示仍有子设备） @since 10122(11.12)
-  '/v2/device/get_power_station_subdev_list': {}, // 获取电站下子设备 @since 10122(11.12)
   '/v2/device/bind_power_station': {}, // 创建电站 @since 10122(11.12)
 };
 export default API_REPO;

@@ -1048,6 +1048,65 @@ class IUi {
   openZigbeeConnectDeviceList(did) {
   }
   /**
+   * 获取附近待配网设备（插件内添加子设备）
+   * App 扫描附近未绑定、且 Model 在 models 列表内的设备。调用成功只表示扫描已启动，
+   * 设备列表通过 HostEvent.nearbyDevicesChanged 推送：扫描中每发现设备推一次全量列表，约 80 秒后推一次扫描结束。
+   * 重复调用会结束上一次扫描并重新开始；发起配网或插件退出时 App 自动停止扫描。
+   * 目前仅支持 Android，本期只支持 ComboBle 设备。
+   * @since 10122(11.12)
+   * @param {object} options
+   * @param {string[]} options.models 可加入的子设备 Model 列表，必填且不能为空
+   * @returns {Promise<object>} 成功：扫描已启动；失败：{ code, message }
+   *   code 取值：
+   *   -1：当前平台或 App 版本不支持，或当前插件页面不可用
+   *   -2：参数错误
+   *   -3：蓝牙未开启
+   *   -4：定位或附近设备权限未授权
+   * @example
+   * const subscription = HostEvent.nearbyDevicesChanged.addListener(({ devices, finished }) => {
+   *   // devices: [{ deviceId, model, productName, productImage, rssi }]，已按信号从强到弱排序
+   * });
+   * Host.ui.getNearbyDevices({ models: ['xiaomi.meter.xxx'] })
+   *   .then(() => console.log('扫描已启动'))
+   *   .catch((err) => console.log(err.code));
+   */
+  @report
+  getNearbyDevices(options) {
+  }
+  /**
+   * 发起配网并回到插件（插件内添加子设备）
+   * App 拉起米家原生配网流程，配网结束、回到插件后返回结果。
+   * 目前仅支持 Android，本期只支持 ComboBle 设备。
+   * @since 10122(11.12)
+   * @param {object} options
+   * @param {string} options.deviceId getNearbyDevices 返回的设备标识（BLE MAC），必填
+   * @param {string} options.model 设备 Model，必填
+   * @param {string} options.stationDid 电站 did，必填
+   * @param {boolean} [options.sameHomeOnly=false] true 时「设置房间」页家庭固定为电站所在家庭，只能选房间
+   * @param {string} [options.passthrough] 透传字段，结果中原样带回
+   * @returns {Promise<object>}
+   *   成功：{ code: 0, did, model, passthrough }，did 为新绑定设备的 did
+   *   失败：{ code, message, passthrough }
+   *   code 取值：
+   *   -1：当前平台或 App 版本不支持，或当前插件页面不可用
+   *   -2：参数错误，或 Model 不是 ComboBle
+   *   -5：网络异常
+   *   -6：用户取消配网
+   *   -7：设备已被他人绑定
+   *   -8：配网失败（含超时）
+   *   -9：设备不在附近或标识失效，需重新搜索
+   *   -10：正在配网
+   * @example
+   * Host.ui.openConnectDevice({ deviceId, model, stationDid: Device.deviceID, sameHomeOnly: true })
+   *   .then(({ did }) => {
+   *     // 用 did 调「加入电站」接口
+   *   })
+   *   .catch((err) => console.log(err.code));
+   */
+  @report
+  openConnectDevice(options) {
+  }
+  /**
    * 打开设备网络信息页面，米家已提供入口：设置 - 更多设置 - 网络信息。此方法只针对wifi设备，combo设备，蓝牙设备请不要调用此方法。
    * @since 10026
    */
