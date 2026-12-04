@@ -1052,7 +1052,7 @@ class IUi {
    * App 扫描附近未绑定、且 Model 在 models 列表内的设备。调用成功只表示扫描已启动，
    * 设备列表通过 HostEvent.nearbyDevicesChanged 推送：扫描中每发现设备推一次全量列表，约 80 秒后推一次扫描结束。
    * 重复调用会结束上一次扫描并重新开始；发起配网或插件退出时 App 自动停止扫描。
-   * 目前仅支持 Android，本期只支持 ComboBle 设备。
+   * 本期只支持 ComboBle 设备；iOS 暂未接入配网，调用返回 -1。
    * @since 10122(11.12)
    * @param {object} options
    * @param {string[]} options.models 可加入的子设备 Model 列表，必填且不能为空
@@ -1076,7 +1076,7 @@ class IUi {
   /**
    * 发起配网并回到插件（插件内添加子设备）
    * App 拉起米家原生配网流程，配网结束、回到插件后返回结果。
-   * 目前仅支持 Android，本期只支持 ComboBle 设备。
+   * 本期只支持 ComboBle 设备；iOS 暂未接入配网，调用返回 -1。
    * @since 10122(11.12)
    * @param {object} options
    * @param {string} options.deviceId getNearbyDevices 返回的设备标识（BLE MAC），必填
