@@ -60,6 +60,7 @@ class IUi {
   }
   /**
    * 打开分享设备的页面
+   * 产品配置不支持共享（Device.deviceConfigInfo.permission_control = 3，如储能电站）时不跳转
    */
   @report
   openShareDevicePage() {
