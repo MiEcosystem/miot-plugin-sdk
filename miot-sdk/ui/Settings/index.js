@@ -7,18 +7,19 @@ import FeatureSettings from './FeatureSettings';
 import CommonSettings, { options as firstOptions } from './CommonSettings';
 import DeleteButton from './DeleteButton';
 import { options as secondOptions } from './DeviceInfoPage';
+import { Device } from '../..';
 // 参照老的CommonSetting 导出keys 及其他辅助内容
 export const AllOptions = {
   ...firstOptions,
-  ...secondOptions
+  ...secondOptions,
 };
 export const SETTING_KEYS = {
   first_options: AllOptions,
-  second_options: AllOptions
+  second_options: AllOptions,
 };
 export {
   AllOptions as firstAllOptions,
-  AllOptions as secondAllOptions
+  AllOptions as secondAllOptions,
 };
 export function resetClassVariables() {}
 export const AllOptionsWeight = {};
@@ -31,15 +32,20 @@ export default function Settings({
   extraOptions,
   firstCustomOptions,
   secondCustomOptions,
-  children
+  children,
 }) {
   const mergedOptions = [...new Set(...(options || []), firstOptions || [], secondOptions || [])];
+  const isFromCarRoom = Device.fromRoomIndex === 1 || Device.fromRoomIndex === 2;
+  const isOKspace = Device.isOKspace;
+  // 云云2.0需求：云设备不显示删除按钮
+  const isCloudDevice = Device.type === '14';
+  const hideDeleteBtn = (isFromCarRoom && !isOKspace) || isCloudDevice;
   return (
     <View style={Styles.container}>
       <BasicInfo navigation={navigation} options={mergedOptions} customOptions={secondCustomOptions} showDots={showDot} extraOptions={extraOptions} />
       <FeatureSettings navigation={navigation} options={mergedOptions} customOptions={firstCustomOptions} showDots={showDot} extraOptions={extraOptions}>{children}</FeatureSettings>
       <CommonSettings navigation={navigation} options={mergedOptions} customOptions={firstCustomOptions} showDots={showDot} extraOptions={extraOptions} />
-      <DeleteButton />
+      {!hideDeleteBtn && <DeleteButton />}
     </View>
   );
 }
@@ -61,7 +67,7 @@ Settings.propTypes = {
     // 即便没有配置到options 里，有些项也会显示
     // 可以通过此配置，过滤掉部分项，使其不显示
     // example: [AllOptions.help]
-    excludeRequiredOptions: CommonSettings.propTypes.excludeOptions,
+    excludeRequiredOptions: CommonSettings.propTypes.excludeRequiredOptions,
     // 某项的交互的前置操作，可选
     // 该前置操作须为promise，resolve 后才会执行正常操作
     // example: { ifttt: () => { if (somehow) { return Promise.resolve(); } return Promise.reject(); } }
@@ -78,6 +84,12 @@ Settings.propTypes = {
     syncDevice: PropTypes.bool,
     // 删除设备时的提示文案
     deleteDeviceMessage: PropTypes.string,
+    // 设置页条目埋点的页面参数，传入后「更多设备信息」「在首页展示为N个按键」会上报 click，可选
+    // example: { ref: 'plugin_more_setting', sub_ref: 'plugin_more_setting' }
+    trackParams: PropTypes.shape({
+      ref: PropTypes.string,
+      sub_ref: PropTypes.string,
+    }),
     // licenseUrl/policyUrl, option 和线上隐私，建议优先级：线上 > option > licenseUrl/policyUrl
     // 用于兼容原CommonSetting 里的extraOptions.licenseUrl, 设置内置用户协议资源，不建议使用
     // 建议使用线上隐私
@@ -92,16 +104,16 @@ Settings.propTypes = {
       agreementURL: PropTypes.any,
       hideAgreement: PropTypes.bool,
       experiencePlanURL: PropTypes.any,
-      hideUserExperiencePlan: PropTypes.bool
-    })
+      hideUserExperiencePlan: PropTypes.bool,
+    }),
   }),
   // 功能设置中用户自定义项目，需传入组件实例
   // example: [(<ListItem />)]
   firstCustomOptions: CommonSettings.propTypes.customOptions,
   // 更多设备信息中用户自定义项目，需传入组件实例
   // example: [(<ListItem />)]
-  secondCustomOptions: BasicInfo.propTypes.customOptions
+  secondCustomOptions: BasicInfo.propTypes.customOptions,
 };
 const Styles = dynamicStyleSheet({
-  container: {}
+  container: {},
 });
