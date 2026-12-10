@@ -84,6 +84,12 @@ Settings.propTypes = {
     syncDevice: PropTypes.bool,
     // 删除设备时的提示文案
     deleteDeviceMessage: PropTypes.string,
+    // 设置页条目埋点的页面参数，传入后「更多设备信息」「在首页展示为N个按键」会上报 click，可选
+    // example: { ref: 'plugin_more_setting', sub_ref: 'plugin_more_setting' }
+    trackParams: PropTypes.shape({
+      ref: PropTypes.string,
+      sub_ref: PropTypes.string,
+    }),
     // licenseUrl/policyUrl, option 和线上隐私，建议优先级：线上 > option > licenseUrl/policyUrl
     // 用于兼容原CommonSetting 里的extraOptions.licenseUrl, 设置内置用户协议资源，不建议使用
     // 建议使用线上隐私

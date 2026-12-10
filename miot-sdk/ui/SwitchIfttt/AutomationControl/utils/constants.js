@@ -28,21 +28,32 @@ export const REPORT_KEYS = {
   EXIT_BUTTON: 'exit_button',
   CONFIRM_BUTTON: 'confirm_button',
   CANCEL_BUTTON: 'cancel_button',
+  // 电源开关确认弹窗的确认按钮，拼写以埋点文档为准
+  COMFRIM_BUTTON: 'comfrim_button',
   
   // 类型选择
   COMMON_DEVICE: 'common_device',
   SMART_LIGHT: 'smart_light',
   SMART_SWITCH: 'smart_switch',
   MANUAL_SCENE: 'manual_scene',
-  OTHER_SMART_DEVICE: 'other_smart_device'
+  OTHER_SMART_DEVICE: 'other_smart_device',
+};
+// 控制类型弹窗内各类型的埋点 item_name，key 为 SWITCH_DEVICE_TYPE 的值，取值见埋点文档「开关设置页-弹窗内不同控制类型」
+export const SWITCH_TYPE_REPORT_NAME = {
+  COMMON_DEVICE: 'normal',
+  SMART_LIGHT: 'light',
+  SMART_SWITCH: 'switch',
+  MANUAL_SCENE: 'manual_control',
+  // 文案为「创建自动化」
+  OTHER_SMART_DEVICE: 'create_automation',
 };
 // UI相关常量
 export const UI_CONSTANTS = {
   TOAST_POSITION: 300,
-  LOADING_TIMEOUT: 0
+  LOADING_TIMEOUT: 0,
 };
 // 错误消息
 export const ERROR_MESSAGES = {
   SETTING_FAILED: 'setting_failed',
-  TURN_OFF_LIGHT_OFFLINE: 'turn_off_light_offline'
+  TURN_OFF_LIGHT_OFFLINE: 'turn_off_light_offline',
 };

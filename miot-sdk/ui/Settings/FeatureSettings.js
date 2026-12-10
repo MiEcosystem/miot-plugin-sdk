@@ -10,6 +10,7 @@ import useMultiKeySplitInfo from '../../hooks/useMultiKeySplitInfo';
 import useMemberSetInfo from '../../hooks/useMemberSetInfo';
 import useDeviceRoomInfo from '../../hooks/useDeviceRoomInfo';
 import ListItem from '../ListItem/ListItem';
+import trackSettingItem from '../../utils/track-settings';
 const innerOptions = {
   // 按键设置
   memberSet: {
@@ -21,7 +22,7 @@ const innerOptions = {
       'switch',
       'relay',
       'control-panel',
-      'controller'
+      'controller',
     ],
     Component: () => {
       // bool值，决定是否显示 按键设置, 10074单键开关也需要展示按键设置
@@ -46,7 +47,7 @@ const innerOptions = {
           disabled={disabled}
         />
       ) : null;
-    }
+    },
   },
   // 多键拆分
   multipleKeySplit: {
@@ -58,9 +59,9 @@ const innerOptions = {
       'switch',
       'relay',
       'control-panel',
-      'controller'
+      'controller',
     ],
-    Component: () => {
+    Component: ({ extraOptions } = {}) => {
       const [info, setSplit] = useMultiKeySplitInfo();
       const { count, split } = info || {};
       const { permitLevel } = useDeviceRoomInfo();
@@ -76,13 +77,19 @@ const innerOptions = {
           title={formatString(I18n.multipleKeyShowOnHome, count)}
           value={split}
           onValueChange={(v) => {
+            trackSettingItem('click', extraOptions?.trackParams, {
+              card_name: 'function_setting',
+              item_type: 'button',
+              item_name: 'homepage_display_form',
+              item_content: v ? 'on' : 'off',
+            });
             setSplit(v);
           }}
           useNewType={true}
           disabled={disabled}
         />
       );
-    }
+    },
   },
   createGroup: {
     exportKey: 'CREATE_GROUP',
@@ -99,7 +106,7 @@ const innerOptions = {
     },
     onPress: () => {
       Host.ui.openMeshDeviceGroupPage('add', Device.deviceID, 2);
-    }
+    },
   },
   manageGroup: {
     exportKey: 'MANAGE_GROUP',
@@ -112,7 +119,7 @@ const innerOptions = {
     },
     onPress: () => {
       Host.ui.openMeshDeviceGroupPage('edit', Device.deviceID, 2);
-    }
+    },
   },
   btGateway: {
     exportKey: 'BTGATEWAY',
@@ -125,7 +132,7 @@ const innerOptions = {
     title: I18n.btGateway,
     onPress: () => {
       Host.ui.openBtGatewayPage();
-    }
+    },
   },
   bleMeshGateway: {
     exportKey: 'BTMESHGATEWAY',
@@ -137,7 +144,7 @@ const innerOptions = {
     title: I18n.bleMeshGateway,
     onPress: () => {
       Host.ui.openBtGatewayPage();
-    }
+    },
   },
   voiceAuth: {
     exportKey: 'VOICE_AUTH',
@@ -146,8 +153,8 @@ const innerOptions = {
     title: I18n.voiceAuth,
     onPress: () => {
       Host.ui.openVoiceCtrlDeviceAuthPage();
-    }
-  }
+    },
+  },
 };
 const AllAndDefaultOptions = getAllAndDefaultOptions(innerOptions);
 export const options = AllAndDefaultOptions.options;
