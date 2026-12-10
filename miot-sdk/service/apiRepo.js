@@ -422,5 +422,9 @@ const API_REPO = {
   // 储能电站：电站与子设备关系管理
   '/v2/device/update_power_station_releation': {}, // 增加/删除电站与子设备关联 @since 10122(11.12)
   '/v2/device/bind_power_station': {}, // 创建电站 @since 10122(11.12)
+  // 读取音频
+  '/common/app/data/v2/get': {}, // @since 10122(11.12)
+  // 导航栏品牌 logo
+  '/v2/product/get_brand_details': {}, // @since 10122(11.12)
 };
 export default API_REPO;
