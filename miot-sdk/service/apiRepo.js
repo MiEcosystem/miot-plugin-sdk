@@ -424,6 +424,8 @@ const API_REPO = {
   '/v2/device/bind_power_station': {}, // 创建电站 @since 10122(11.12)
   // 读取音频
   '/common/app/data/v2/get': {}, // @since 10122(11.12)
+  // 跨屏联动：获取手表列表
+  '/device/get_filter_device': {}, // @since 10122(11.12)
   // 导航栏品牌 logo
   '/v2/product/get_brand_details': {}, // @since 10122(11.12)
 };
