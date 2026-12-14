@@ -6,7 +6,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from 
 import Logger from '../Logger';
 
 // 默认测试设备：摄像机，prop.2.1 为 camera-control.on（插件里的关机键）
-const DEFAULT_DID = '1212414268';
+const DEFAULT_DID = '998107404';
 const DEFAULT_PROPS = 'prop.2.1';
 
 function fmt(obj) {
@@ -79,7 +79,7 @@ export default class CrossDeviceDemo extends React.Component {
       const info = {
         deviceID: d.deviceID, model: d.model, name: d.name, isOnline: d.isOnline,
         permitLevel: d.permitLevel, isOwner: d.isOwner, isShared: d.isShared,
-        mac: d.mac, lastVersion: d.lastVersion, extra: d.extra,
+        mac: d.mac, lastVersion: d.lastVersion, sn: '未获取（点「获取 SN」）', extra: d.extra,
       };
       this.setState({ deviceInfo: info });
       this._log(`✅ getCrossDevice 成功 ${ fmt(info) }`);
@@ -188,6 +188,87 @@ export default class CrossDeviceDemo extends React.Component {
     }
   };
 
+  // ---------- SN ----------
+  _ensureDevice = async() => {
+    if (this.crossDevice && this.crossDevice.deviceID === this.state.did.trim()) {
+      return this.crossDevice;
+    }
+    await this._getDevice();
+    return this.crossDevice && this.crossDevice.deviceID === this.state.did.trim() ? this.crossDevice : null;
+  };
+  _getSN = async() => {
+    const d = await this._ensureDevice();
+    if (!d) return;
+    const start = Date.now();
+    try {
+      const sn = await d.getSN();
+      const cost = Date.now() - start;
+      this.setState((prev) => ({ deviceInfo: prev.deviceInfo ? { ...prev.deviceInfo, sn } : prev.deviceInfo }));
+      this._log(`${ sn ? '✅' : '⚠' } getSN 成功 sn=${ fmt(sn) } 耗时=${ cost }ms${ sn ? '' : '（为空，可点「诊断 spec」看原因）' }`);
+    } catch (e) {
+      const shapeOk = e && typeof e.code === 'number' && typeof e.message === 'string';
+      this._log(`❌ getSN 失败 ${ fmt(e) }（错误格式 {code, message}：${ shapeOk ? '是' : '否' }）`);
+    }
+  };
+  _checkSNCache = async() => {
+    const d = await this._ensureDevice();
+    if (!d) return;
+    try {
+      const a = await d.getSN();
+      const start = Date.now();
+      const b = await d.getSN();
+      const cost = Date.now() - start;
+      if (!a) {
+        this._log(`⚠ SN 缓存校验：SN 为空，空值不缓存，第二次耗时=${ cost }ms`);
+        return;
+      }
+      this._log(`${ a === b ? '✅' : '❌' } SN 缓存校验：两次一致=${ a === b }，第二次耗时=${ cost }ms（缓存命中应接近 0）`);
+    } catch (e) {
+      this._log(`❌ SN 缓存校验失败 ${ fmt(e) }`);
+    }
+  };
+  _diagnoseSpec = async() => {
+    const did = this.state.did.trim();
+    try {
+      const instance = await Service.spec.getInstanceWithCache(did);
+      const version = parseFloat((instance && instance['protocol-version']) || 2);
+      const isV3 = version >= 3;
+      const keyIndex = isV3 ? 4 : 3;
+      const key = (type) => (typeof type === 'string' ? type.split(':')[keyIndex] : '');
+      const services = isV3
+        ? (instance.modules || []).reduce((ret, m) => ret.concat((m.services || []).map((s) => ({ ...s, miid: m.iid }))), [])
+        : (instance.services || []);
+      const infoServices = services.filter((s) => key(s.type) === 'device-information');
+      const detail = infoServices.map((s) => ({
+        miid: s.miid, siid: s.iid,
+        props: (s.properties || []).map((p) => `${ p.iid }:${ key(p.type) }`),
+      }));
+      const hasSN = infoServices.some((s) => (s.properties || []).some((p) => key(p.type) === 'serial-no'));
+      this._log(`${ hasSN ? '✅' : '⚠' } 诊断 spec：protocol-version=${ version } urn=${ instance && instance.type } `
+        + `device-information=${ fmt(detail) } 含 serial-no=${ hasSN }`);
+      if (this.crossDevice && this.crossDevice.model) {
+        this._log(`  ↳ 对照目标 model=${ this.crossDevice.model }，若 urn 明显是当前设备（${ Device.model }）的，说明拿错了 spec`);
+      }
+    } catch (e) {
+      this._log(`❌ 诊断 spec 失败（getSpecString 失败）${ fmt(e) }`);
+    }
+  };
+  _getCurrentSN = async() => {
+    const did = String(Device.deviceID);
+    try {
+      const res = await Service.spec.getSpecByKey(did, { skey: 'device-information', pkey: 'serial-no' });
+      const target = res && res.length ? res[res.length - 1] : null;
+      if (!target || !target.siid || !target.piid) {
+        this._log(`⚠ 当前设备 SN：spec 未找到 serial-no（v3 设备设置页同样不显示）res=${ fmt(res) }`);
+        return;
+      }
+      const vs = await Service.spec.getPropertiesValue([{ did, siid: target.siid, piid: target.piid }]);
+      const v = vs && vs[0];
+      this._log(`${ v && v.code === 0 ? '✅' : '❌' } 当前设备 SN（设置页原写法）siid=${ target.siid } piid=${ target.piid } ${ fmt(v) }`);
+    } catch (e) {
+      this._log(`❌ 当前设备 SN 读取失败 ${ fmt(e) }`);
+    }
+  };
   // ---------- 异常用例 ----------
 
   _expectError = async(title, fn, expectCode) => {
@@ -260,7 +341,14 @@ export default class CrossDeviceDemo extends React.Component {
             {this._button('关机 false', () => this._writeProp(false))}
           </View>
 
-          <Text style={styles.section}>4. 异常用例</Text>
+          <Text style={styles.section}>4. SN（spec: device-information / serial-no）</Text>
+          <View style={styles.row}>
+            {this._button('获取 SN', this._getSN)}
+            {this._button('SN 缓存校验', this._checkSNCache)}
+            {this._button('诊断 spec', this._diagnoseSpec, '#7A5CC0')}
+            {this._button('当前设备 SN（对照）', this._getCurrentSN, '#999999')}
+          </View>
+          <Text style={styles.section}>5. 异常用例</Text>
           <View style={styles.row}>
             {this._button('运行异常用例', this._runErrorCases, '#7A5CC0')}
             {this._button('清空日志', () => this.setState({ log: '', pushCount: 0 }), '#999999')}

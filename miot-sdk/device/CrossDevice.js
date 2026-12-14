@@ -141,4 +141,20 @@ export class CrossDevice {
   getDeviceWifi() {
      return CrossDeviceWifi
   }
+  /**
+   * 获取设备 SN，读取设备 spec 属性 device-information / serial-no（与「更多设备信息」页的设备SN一致）。
+   * 取到后缓存在对象上，后续调用直接返回缓存值。
+   * @since 10122(11.12)
+   * @returns {Promise<string>}
+   *      resolve：SN 字符串；设备 spec 未定义该属性，或读取成功但值为空时 resolve ''
+   *      reject：{code, message}
+   *        - 读取属性返回错误码（code 非 0）：code 为设备 / 云端返回的原始错误码，如 -704220043（属性值非法）
+   *        - 获取设备 spec 失败：code 为 -3（CrossDeviceErrorCode.NOT_FOUND）
+   *        - 网络请求失败：code 沿用 RPC 返回的错误码
+   * @example
+   * const sn = await crossDevice.getSN();
+   */
+  getSN() {
+     return Promise.resolve('');
+  }
 }
