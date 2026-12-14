@@ -650,13 +650,13 @@ export class BasicDevice {
      return  0.0
   }
   /**
-   * 设备所在城市ID
-   * @return {string}
+   * 设备所在城市ID（服务端下发 number，无值为 0）
+   * @return {number}
    * @readonly
    *
    */
   get cityId() {
-     return  ''
+     return  0
   }
   /**
    * 设备公网IP
