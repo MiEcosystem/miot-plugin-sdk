@@ -277,7 +277,7 @@ export class BasicDevice {
    *   resolve：目标设备的跨设备对象。同一个 did 多次调用返回同一个对象
    *   reject：{code, message}
    *     -1：参数非法（did 为空，或为当前设备 did），或当前 App 版本不支持
-   *     -2：无权限访问该设备（不在白名单）
+   *     -2：无权限访问（当前插件 model 不在跨设备白名单中）
    *     -3：设备不存在（不在当前账号设备列表中）
    * @example
    * const crossDevice = await Device.getCrossDevice(did);

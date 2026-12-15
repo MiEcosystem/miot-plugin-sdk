@@ -3,7 +3,11 @@
 import { Device, CrossDeviceEvent, Service } from 'miot';
 import React from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from 'react-native';
+import PluginAppConfigHelper from 'miot/utils/plugin-app-config-helper';
 import Logger from '../Logger';
+
+// 跨设备白名单：AppConfig rn_pluginkit_common_config 的 js.plugin_cross_device_whitelist
+const CROSS_DEVICE_WHITELIST_KEY = 'plugin_cross_device_whitelist';
 
 // 默认测试设备：摄像机，prop.2.1 为 camera-control.on（插件里的关机键）
 const DEFAULT_DID = '998107404';
@@ -45,6 +49,10 @@ export default class CrossDeviceDemo extends React.Component {
     Logger.trace(this);
   }
 
+  componentDidMount() {
+    this._readWhitelist();
+  }
+
   componentWillUnmount() {
     // 订阅与退订严格配对，页面离开时全部释放
     this.subs.forEach((s) => s.remove());
@@ -68,6 +76,23 @@ export default class CrossDeviceDemo extends React.Component {
   _syncSubIds() {
     this.setState({ subIds: this.subs.map((s) => s.subscribeId) });
   }
+
+  // ---------- 白名单 ----------
+
+  _isInWhitelist() {
+    const list = PluginAppConfigHelper.pluginAppConfigValueForKey(CROSS_DEVICE_WHITELIST_KEY, null);
+    return { list, hit: Array.isArray(list) && list.includes(Device.model) };
+  }
+
+  _readWhitelist = () => {
+    const { list, hit } = this._isInWhitelist();
+    if (list === null) {
+      this._log(`⚠ 白名单 ${ CROSS_DEVICE_WHITELIST_KEY } 未读到（null）：App 未拉到该 key，检查 Preview AppConfig 开关并杀进程重启。getCrossDevice 预期返回 -2`);
+      return;
+    }
+    this._log(`${ hit ? '✅' : '⚠' } 白名单 ${ CROSS_DEVICE_WHITELIST_KEY }=${ fmt(list) }，当前 model=${ Device.model } `
+      + `${ hit ? '命中，getCrossDevice 预期放行' : '未命中，getCrossDevice 预期返回 -2' }`);
+  };
 
   // ---------- 设备信息 ----------
 
@@ -282,6 +307,14 @@ export default class CrossDeviceDemo extends React.Component {
   };
 
   _runErrorCases = async() => {
+    if (this._isInWhitelist().hit) {
+      this._log(`⚠ 当前 model=${ Device.model } 命中白名单，跳过「model 不在白名单」用例`);
+    } else {
+      await this._expectError('model 不在白名单', () => Device.getCrossDevice(this.state.did.trim()), -2);
+      // SDK 先校验白名单，未命中时下面的用例都会返回 -2，不再执行
+      this._log('⚠ 未命中白名单，跳过其余用例（均会先返回 -2）');
+      return;
+    }
     await this._expectError('did 为空', () => Device.getCrossDevice(''), -1);
     await this._expectError('did 为当前设备', () => Device.getCrossDevice(String(Device.deviceID)), -1);
     await this._expectError('did 不存在', () => Device.getCrossDevice('0000000001'), -3);
@@ -308,6 +341,12 @@ export default class CrossDeviceDemo extends React.Component {
       <View style={styles.container}>
         <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
           <Text style={styles.tip}>当前插件设备 did：{String(Device.deviceID)}（目标 did 不能与之相同）</Text>
+
+          <Text style={styles.section}>0. 白名单（{CROSS_DEVICE_WHITELIST_KEY}）</Text>
+          <Text style={styles.info}>当前插件 model：{Device.model}</Text>
+          <View style={styles.row}>
+            {this._button('读取白名单', this._readWhitelist)}
+          </View>
 
           <Text style={styles.label}>目标 did</Text>
           <TextInput style={styles.input} value={did} onChangeText={(t) => this.setState({ did: t })} autoCapitalize="none" />
