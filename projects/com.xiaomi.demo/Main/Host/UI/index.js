@@ -20,8 +20,8 @@ export default class UIDemo extends React.Component {
     this._createMenuData();
     this.state = {
       dataSource: ds.cloneWithRows(this._menuData.map((o) => ({ 'name': o.name, 'subtitle': o.subtitle }))),
-      // 地图选点调试表单：null 不显示；'old' 老地图；'new' 新地图（mapType=1）
-      locationForm: null,
+      // 地图选点调试表单是否显示
+      locationFormVisible: false,
     };
     Logger.trace(this);
   }
@@ -744,17 +744,10 @@ export default class UIDemo extends React.Component {
         },
       },
       {
-        'name': 'openSelectLocationMapDialog（老地图）',
-        'subtitle': '地图选点，不传 mapType，弹出表单填写入参',
+        'name': 'openSelectLocationMapDialog',
+        'subtitle': '地图选点，弹出表单填写入参（mapType 不填为老地图，填 1 为新地图）',
         'func': () => {
-          this.setState({ locationForm: 'old' });
-        },
-      },
-      {
-        'name': 'openSelectLocationMapDialog（新地图 mapType=1）',
-        'subtitle': '地图选点，海外为谷歌地图，弹出表单填写 mapType、apiKey 等入参',
-        'func': () => {
-          this.setState({ locationForm: 'new' });
+          this.setState({ locationFormVisible: true });
         },
       },
     ];
@@ -765,16 +758,9 @@ export default class UIDemo extends React.Component {
       <View style={styles.container}>
         <ListView style={styles.list} dataSource={this.state.dataSource} renderRow={this._renderRow.bind(this)} />
         <SelectLocationMapForm
-          visible={this.state.locationForm === 'old'}
-          methodName="openSelectLocationMapDialog（老地图）"
-          onClose={() => this.setState({ locationForm: null })}
-          onSubmit={(params) => Host.ui.openSelectLocationMapDialog(params)}
-        />
-        <SelectLocationMapForm
-          visible={this.state.locationForm === 'new'}
-          withApiKey={true}
-          methodName="openSelectLocationMapDialog（新地图）"
-          onClose={() => this.setState({ locationForm: null })}
+          visible={this.state.locationFormVisible}
+          methodName="openSelectLocationMapDialog"
+          onClose={() => this.setState({ locationFormVisible: false })}
           onSubmit={(params) => Host.ui.openSelectLocationMapDialog(params)}
         />
       </View>

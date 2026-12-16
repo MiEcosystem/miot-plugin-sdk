@@ -1369,7 +1369,9 @@ class IUi {
    * @param {string} [param.message] 弹框副标题
    * @param {string} [param.homeId] 家庭 ID，不传默认当前家庭。地图打开时先定位到该家庭已设置的位置，家庭没有设置位置时定位到手机当前位置。只用于确定初始位置，不会修改家庭位置
    * @param {string} [param.titleType] 默认文案类型，可选 sunrise（日出）/ sunset（日落）。仅在 title 和 message 都不传时生效，弹框显示对应的默认标题和副标题
-   * @param {number} [param.mapType] 地图类型。since 10122。0：老地图（默认，不传同 0）；1：新地图，海外为谷歌地图，需配合 apiKey 使用
+   * @param {number} [param.mapType] 地图类型，since 10122（米家 11.12）。
+   *   - 0：老地图（默认，不传同 0），行为与之前一致
+   *   - 1：新地图，10122（米家 11.12）起启用。海外为谷歌地图，需配合 apiKey 使用
    * @param {string} [param.apiKey] 谷歌地图 apiKey。since 10122。mapType 为 1 且在海外时必传，否则返回 error
    *
    * @returns {void} 无返回值，结果通过 callbackEvent 返回：

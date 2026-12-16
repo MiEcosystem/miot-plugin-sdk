@@ -16,9 +16,9 @@ const BASE_FIELDS = [
 // 回调结果 toast 显示时长
 const TOAST_DURATION = 10000;
 
-// 新地图额外参数：mapType 默认填 1，apiKey 海外必传
+// since 10122：mapType 不填为老地图，填 1 为新地图（海外谷歌地图，配合 apiKey）
 const NEW_MAP_FIELDS = [
-  { key: 'mapType', label: 'mapType 地图类型', placeholder: '0 老地图 / 1 新地图，不填不传', defaultValue: '1', isNumber: true },
+  { key: 'mapType', label: 'mapType 地图类型', placeholder: '0 老地图 / 1 新地图，不填不传', isNumber: true },
   { key: 'apiKey', label: 'apiKey（mapType=1 海外必传）', placeholder: '不填不传' },
 ];
 
@@ -26,13 +26,7 @@ export default class SelectLocationMapForm extends React.Component {
 
   constructor(props) {
     super(props);
-    const values = {};
-    this._fields().forEach(({ key, defaultValue }) => {
-      if (defaultValue !== undefined) {
-        values[key] = defaultValue;
-      }
-    });
-    this.state = { values, toastText: '' };
+    this.state = { values: {}, toastText: '' };
     // 已注册监听的事件名 → subscription，页面卸载时统一移除
     this._subscriptions = {};
   }
@@ -46,7 +40,7 @@ export default class SelectLocationMapForm extends React.Component {
   }
 
   _fields() {
-    return this.props.withApiKey ? [...BASE_FIELDS, ...NEW_MAP_FIELDS] : BASE_FIELDS;
+    return [...BASE_FIELDS, ...NEW_MAP_FIELDS];
   }
 
   _buildParams() {
