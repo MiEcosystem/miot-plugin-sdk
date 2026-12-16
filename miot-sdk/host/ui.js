@@ -1359,29 +1359,9 @@ class IUi {
    openConfigRouterSubPage() {
    }
    /**
-   * @since 10102
-   * 打开选择位置地图弹框
-   * @param
-   * param.title(string) 标题
-   * param.message(string) 副标题
-   * param.homeId(string)  家庭Id 不传默认当前家庭Id
-   * param.titleType(string) title类型(sunrise/sunset) 当title和message都不传时 会根据这个类型展示不同的默认title以及messge
-   * param.callbackEvent(string) 回调事件类型 会通过这个发送自定义事件
-   * @return{Promise} 弹框点确定成功通过callbackEvent 自定义事件返回
-   * {
-        "city_id" = 101010100;
-        "home_addr" = "xx";
-        latitude = "40.06043341349643";
-        longitude = "116.3078702476689";
-    };
-   */
-   @report
-   openSelectLocationMapDialog(param) {
-   }
-   /**
    * 打开地图选点弹框，用户在地图上选择一个位置，结果通过 callbackEvent 自定义事件返回。
-   * @since 10122（米家 11.12）
-   * 在 openSelectLocationMapDialog 基础上新增 apiKey 入参和 addr、error 回参，支持海外。海外调用必须传 apiKey，否则返回 error。
+   * @since 10102
+   * 10122（米家 11.12）起新增 mapType、apiKey 入参和 addr、error 回参：mapType 传 1 使用新地图（海外为谷歌地图），需配合 apiKey 使用。
    *
    * @param {object} param
    * @param {string} param.callbackEvent 必传。回调事件名，插件用 DeviceEventEmitter 监听这个事件拿到结果
@@ -1389,21 +1369,22 @@ class IUi {
    * @param {string} [param.message] 弹框副标题
    * @param {string} [param.homeId] 家庭 ID，不传默认当前家庭。地图打开时先定位到该家庭已设置的位置，家庭没有设置位置时定位到手机当前位置。只用于确定初始位置，不会修改家庭位置
    * @param {string} [param.titleType] 默认文案类型，可选 sunrise（日出）/ sunset（日落）。仅在 title 和 message 都不传时生效，弹框显示对应的默认标题和副标题
-   * @param {string} [param.apiKey] 海外地图服务的 apiKey。海外必传，国内不需要
+   * @param {number} [param.mapType] 地图类型。since 10122。0：老地图（默认，不传同 0）；1：新地图，海外为谷歌地图，需配合 apiKey 使用
+   * @param {string} [param.apiKey] 谷歌地图 apiKey。since 10122。mapType 为 1 且在海外时必传，否则返回 error
    *
    * @returns {void} 无返回值，结果通过 callbackEvent 返回：
    * - 用户点「确定」：返回选中的位置
-   * - 出错（如海外未传 apiKey）：不打开弹框，直接返回 error
+   * - 出错（如 mapType 为 1、在海外但未传 apiKey）：不打开弹框，直接返回 error
    * - 用户取消：不返回
    *
    * 返回字段：
    * - latitude {string|number} 纬度，建议用 Number() 转换后使用
    * - longitude {string|number} 经度，建议用 Number() 转换后使用
-   * - addr {string} 选中位置的地址
+   * - addr {string} 选中位置的地址。since 10122
    * - home_addr {string} 同 addr，保留用于兼容，新插件请使用 addr
    * - city_id {string} 城市 ID，海外可能为空
-   * - error {object} 出错时返回，正常时没有该字段
-   *   - code {number} 错误码。-1：海外未传 apiKey
+   * - error {object} 出错时返回，正常时没有该字段。since 10122
+   *   - code {number} 错误码。-1：mapType 为 1、在海外但未传 apiKey
    *   - message {string} 错误说明
    *
    * 成功示例：
@@ -1437,11 +1418,12 @@ class IUi {
    *
    * // 需要选点时打开弹框，可多次调用，共用页面注册的监听
    * const openMap = () => {
-   *   Host.ui.openNewSelectLocationMapDialog({
+   *   Host.ui.openSelectLocationMapDialog({
    *     title: '选择位置',
    *     message: '拖动地图选择设备所在位置',
    *     callbackEvent: EVENT,
-   *     apiKey: 'your-api-key' // 海外必传
+   *     mapType: 1, // 新地图，海外为谷歌地图
+   *     apiKey: 'your-api-key' // mapType 为 1 时海外必传
    *   });
    * };
    *
@@ -1469,7 +1451,7 @@ class IUi {
    * }
    */
    @report
-   openNewSelectLocationMapDialog(param) {
+   openSelectLocationMapDialog(param) {
    }
   /**
    * 插件唤起智能助手
