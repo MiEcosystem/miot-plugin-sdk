@@ -5,8 +5,11 @@ import { DeviceEventEmitter, Modal, ScrollView, StyleSheet, Text, TextInput, Tou
 
 // 地图选点调试表单：每个输入框对应一个入参，不输入就不传该参数
 // 用于调试 Host.ui.openSelectLocationMapDialog（老地图 / 新地图 mapType=1）
+// callbackEvent 不填时使用的默认事件名
+const DEFAULT_CALLBACK_EVENT = 'onSelectLocation';
+
 const BASE_FIELDS = [
-  { key: 'callbackEvent', label: 'callbackEvent 回调事件名', placeholder: '如 onSelectLocation，不填收不到结果' },
+  { key: 'callbackEvent', label: 'callbackEvent 回调事件名', placeholder: `不填默认 ${ DEFAULT_CALLBACK_EVENT }` },
   { key: 'title', label: 'title 标题', placeholder: '不填不传' },
   { key: 'message', label: 'message 副标题', placeholder: '不填不传' },
   { key: 'homeId', label: 'homeId 家庭 ID', placeholder: '不填默认当前家庭' },
@@ -51,6 +54,9 @@ export default class SelectLocationMapForm extends React.Component {
         params[key] = isNumber ? Number(value) : value;
       }
     });
+    if (!params.callbackEvent) {
+      params.callbackEvent = DEFAULT_CALLBACK_EVENT;
+    }
     return params;
   }
 
