@@ -419,5 +419,6 @@ const API_REPO = {
   '/common/app/get/thumbnail': {}, // 获取最后一个云存图片
   // 灵犀
   '/lingxi/device/token': {}, // 获取灵犀设备 token
+  '/app/lingxi/device/token': {}, // 同上，兼容完整路径为 /app/app/lingxi/device/token 的情况
 };
 export default API_REPO;
