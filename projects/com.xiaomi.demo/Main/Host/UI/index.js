@@ -6,6 +6,7 @@ import React from 'react';
 import { ActionSheetIOS, Image, ListView, PixelRatio, StyleSheet, Text, TouchableHighlight, View } from 'react-native';
 import Logger from '../../Logger';
 import SelectLocationMapForm from './SelectLocationMapForm';
+import GetLocationByPlaceIdForm from './GetLocationByPlaceIdForm';
 
 let BUTTONS = [
   '测试对话框',
@@ -22,6 +23,8 @@ export default class UIDemo extends React.Component {
       dataSource: ds.cloneWithRows(this._menuData.map((o) => ({ 'name': o.name, 'subtitle': o.subtitle }))),
       // 地图选点调试表单是否显示
       locationFormVisible: false,
+      // placeId 查经纬度调试表单是否显示
+      placeIdFormVisible: false,
     };
     Logger.trace(this);
   }
@@ -750,6 +753,13 @@ export default class UIDemo extends React.Component {
           this.setState({ locationFormVisible: true });
         },
       },
+      {
+        'name': 'getLocationByPlaceId',
+        'subtitle': '通过谷歌地图 placeId 和 apiKey 获取经纬度，弹出表单填写入参',
+        'func': () => {
+          this.setState({ placeIdFormVisible: true });
+        },
+      },
     ];
   }
 
@@ -762,6 +772,12 @@ export default class UIDemo extends React.Component {
           methodName="openSelectLocationMapDialog"
           onClose={() => this.setState({ locationFormVisible: false })}
           onSubmit={(params) => Host.ui.openSelectLocationMapDialog(params)}
+        />
+        <GetLocationByPlaceIdForm
+          visible={this.state.placeIdFormVisible}
+          methodName="getLocationByPlaceId"
+          onClose={() => this.setState({ placeIdFormVisible: false })}
+          onSubmit={(params) => Host.locale.getLocationByPlaceId(params)}
         />
       </View>
     );

@@ -1,7 +1,7 @@
 {
   "package_path": "com.xiaomi.demo",
   "min_sdk_api_level": 10004,
-  "version_code": 55,
+  "version_code": 56,
   "entrance_scene": {
     "action_ids": [],
     "trigger_ids": [
