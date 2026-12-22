@@ -29,10 +29,12 @@ const IotComponentDemo = ({ navigation }) => {
     { title: 'SmallImageButton', router: 'IotSmallImageButtonDemo' },
     { title: 'DataItem', router: 'IotDataItemDemo' },
     { title: 'DataGroup', router: 'IotDataGroupDemo' },
+    { title: 'DeviceInfoView', router: 'DeviceInfoViewDemo' },
     { title: 'ActionBlock', router: 'ActionBlockDemo' },
     { title: 'LargeTriggerSelect', router: 'LargeTriggerSelectDemo' },
     { title: '组件 MediumTriggerSelect', router: 'MediumTriggerSelectConfigDemo' },
     { title: '状态提示 StatusAlert', router: 'StatusAlertDemo' },
+    { title: 'ModuleTitle', router: 'ModuleTitleDemo' },
   ];
 
   const layoutItems = [

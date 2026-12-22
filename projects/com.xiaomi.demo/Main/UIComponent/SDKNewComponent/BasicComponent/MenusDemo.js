@@ -1,3 +1,4 @@
+// MenusDemo previews public HyperOS component and token behavior.
 'use strict';
 
 import React, { useRef, useState } from 'react';
@@ -9,9 +10,9 @@ import { Cold, Close, More } from 'mhui-rn/dist/icons';
 
 const ICON_OPTIONS = {
   none: undefined,
-  icon1: <Cold width={24} height={24} />,
-  icon2: <Close width={24} height={24} />,
-  icon3: <More width={24} height={24} />,
+  icon1: <Cold width={18} height={18} />,
+  icon2: <Close width={18} height={18} />,
+  icon3: <More width={18} height={18} />,
 };
 
 const propConfigs = [

@@ -1385,6 +1385,7 @@ class IUi {
    * - addr {string} 选中位置的地址。since 10122
    * - home_addr {string} 同 addr，保留用于兼容，新插件请使用 addr
    * - city_id {string} 城市 ID，海外可能为空
+   * - placeID {string} 谷歌地图地点 ID，仅 mapType 为 1、海外谷歌地图选点时返回，可用于 Host.locale.getLocationByPlaceId 查询经纬度。since 10122
    * - error {object} 出错时返回，正常时没有该字段。since 10122
    *   - code {number} 错误码。-1：mapType 为 1、在海外但未传 apiKey
    *   - message {string} 错误说明

@@ -326,6 +326,21 @@ const LargeTriggerSelectDemo = ({ navigation }) => {
             <LargeTriggerSelect value={state.currentValue} disabled={state.disabled} cardType={'outer'} onChange={onSelect} options={state.sourceData10} />
           </CardContainer>
         </ContainerWithGap>
+        <ContainerWithGap gap={8} title="无图标模式">
+          <CardContainer>
+            <LargeTriggerSelect value={state.currentValue} disabled={state.disabled} onChange={onSelect} showIcon={false} options={state.sourceData1} />
+          </CardContainer>
+          <CardContainer>
+            <LargeTriggerSelect
+              value={state.currentValue}
+              disabled={state.disabled}
+              cardType="outer"
+              onChange={onSelect}
+              showIcon={false}
+              options={state.sourceData2}
+            />
+          </CardContainer>
+        </ContainerWithGap>
       </View>
     </ScrollView>
   );

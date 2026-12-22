@@ -1,3 +1,4 @@
+// MediumListEntranceDemo previews public HyperOS component behavior.
 'use strict';
 
 import React, { useState, useEffect } from 'react';
@@ -11,18 +12,18 @@ const longTitle = '标题标题标题标题标题标题标题标题标题标题�
 const longSubtitle = '副文字副文字副文字副文字副文字副文字副文字副文字副文字副文字副文字副文字副文字副文字副文字';
 
 const sourceData1 = [
-  { title: '入口主文字', leadingIcon: <Circle fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(1) },
-  { title: '入口主文字', leadingIcon: <Circle fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(2) },
+  { title: '入口主文字', leadingIcon: <Circle width={18} height={18} fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(1) },
+  { title: '入口主文字', leadingIcon: <Circle width={18} height={18} fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(2) },
 ];
 
 const sourceData2 = [
-  { title: '入口主文字', subtitle: '副文字', leadingIcon: <Circle fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(1) },
-  { title: '入口主文字', subtitle: '副文字', leadingIcon: <Circle fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(2) },
+  { title: '入口主文字', subtitle: '副文字', leadingIcon: <Circle width={18} height={18} fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(1) },
+  { title: '入口主文字', subtitle: '副文字', leadingIcon: <Circle width={18} height={18} fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(2) },
 ];
 
 const sourceData3 = [
-  { title: '入口主文字', leadingIcon: <Circle fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(1) },
-  { title: '入口主文字', subtitle: '副文字', leadingIcon: <Circle fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(2) },
+  { title: '入口主文字', leadingIcon: <Circle width={18} height={18} fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(1) },
+  { title: '入口主文字', subtitle: '副文字', leadingIcon: <Circle width={18} height={18} fill={colorToken.contentSecondaryNormal} />, onPress: () => console.log(2) },
   { title: '入口主文字', onPress: () => console.log(3) },
 ];
 

@@ -1,3 +1,4 @@
+// TitleContainerDemo previews public HyperOS component behavior.
 'use strict';
 
 import React, { useState, cloneElement, useEffect } from 'react';
@@ -15,25 +16,25 @@ const longValueText = '状态状态状态状态状态状态状态状态状态状
 const sourceData1 = [
   {
     index: 1,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: '标题',
   },
   {
     title: '标题',
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     titleStatus: '状态说明',
   },
   {
     index: 3,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: '标题',
     subtitle: '列表副文字',
     onPress: () => console.log(4),
-    type: 'switch',
+    actionType: 'switch',
   },
   {
     index: 4,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: '标题',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字']}/>,
     badge: false,
@@ -41,7 +42,7 @@ const sourceData1 = [
   },
   {
     index: 5,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: '标题',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字', '列表副文字']}/>,
     value: '状态',
@@ -50,10 +51,10 @@ const sourceData1 = [
   },
   {
     index: 6,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: '标题',
     titleStatus: <View style={{ width: 14, height: 14, backgroundColor: colorToken.accentYellowFill, borderRadius: 2 }}></View>,
-    type: 'switch',
+    actionType: 'switch',
   },
 ];
 
@@ -71,7 +72,7 @@ const sourceData2 = [
     title: '标题',
     subtitle: '列表副文字',
     onPress: () => console.log(4),
-    type: 'switch',
+    actionType: 'switch',
   },
   {
     index: 4,
@@ -92,32 +93,32 @@ const sourceData2 = [
     index: 6,
     title: '标题',
     titleStatus: <View style={{ width: 14, height: 14, backgroundColor: colorToken.accentYellowFill, borderRadius: 2 }}></View>,
-    type: 'switch',
+    actionType: 'switch',
   },
 ];
 
 const source2Data1 = [
   {
     index: 1,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: longTitle,
   },
   {
     title: '标题标题标题标题标题标题',
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     titleStatus: '状态说明',
   },
   {
     index: 3,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: longTitle,
     subtitle: longSubtitle,
     onPress: () => console.log(4),
-    type: 'switch',
+    actionType: 'switch',
   },
   {
     index: 4,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: longTitle,
     subtitle: <SubtitleGroup subtitles={[longSubtitle, longSubtitle]}/>,
     badge: false,
@@ -125,7 +126,7 @@ const source2Data1 = [
   },
   {
     index: 5,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: longTitle,
     subtitle: <SubtitleGroup subtitles={[longSubtitle, longSubtitle, longSubtitle]}/>,
     value: longValueText,
@@ -134,10 +135,10 @@ const source2Data1 = [
   },
   {
     index: 6,
-    leftIconSource: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     title: longTitle,
     titleStatus: <View style={{ width: 14, height: 14, backgroundColor: colorToken.accentYellowFill, borderRadius: 2 }}></View>,
-    type: 'switch',
+    actionType: 'switch',
   },
 ];
 
@@ -155,7 +156,7 @@ const source2Data2 = [
     title: longTitle,
     subtitle: longSubtitle,
     onPress: () => console.log(4),
-    type: 'switch',
+    actionType: 'switch',
   },
   {
     index: 4,
@@ -176,7 +177,7 @@ const source2Data2 = [
     index: 6,
     title: longTitle,
     titleStatus: <View style={{ width: 14, height: 14, backgroundColor: colorToken.accentYellowFill, borderRadius: 2 }}></View>,
-    type: 'switch',
+    actionType: 'switch',
   },
 ];
 
@@ -248,9 +249,9 @@ const TitleContainerDemo = ({ navigation }) => {
         <View style={styles.data}>
           {state.sourceData2.map((item, index) => {
             let newProps = {};
-            if (item.type === 'switch') {
+            if (item.actionType === 'switch') {
               newProps = {
-                value: state.switchValue,
+                checked: state.switchValue,
                 onChange,
               };
             }
@@ -260,7 +261,7 @@ const TitleContainerDemo = ({ navigation }) => {
         <Text style={styles.title}>有图标</Text>
         <View style={styles.data}>
           {state.sourceData1.map((item, index) => {
-            return <CardHeader key={index} {...item} disabled={state.disabled}/>;
+            return <CardHeader key={index} {...item} disabled={state.disabled} checked={state.switchValue} onChange={onChange}/>;
           })}
         </View>
         <View style={{ height: 28 }}/>

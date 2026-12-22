@@ -1,3 +1,4 @@
+// LargeVariantSwitchDemo previews public HyperOS component behavior.
 'use strict';
 
 import React, { useState, cloneElement, useEffect } from 'react';
@@ -15,34 +16,34 @@ const source1Data1 = [
   {
     index: 1,
     title: '列表主文字',
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 2,
     title: '列表主文字',
     subtitle: '列表副文字',
     value: '状态',
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 3,
     title: '列表主文字',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字']}/>,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 4,
     title: '列表主文字',
     value: '状态',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字', '列表副文字']}/>,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 5,
     title: '列表主文字列表主文字表主文字表主文字表主文字表主文字',
     value: '状态',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字', '列表副文字']}/>,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
 ];
@@ -81,32 +82,32 @@ const source2Data1 = [
   {
     index: 1,
     title: longTitle,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 2,
     title: longTitle,
     subtitle: longSubtitle,
     
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 3,
     title: longTitle,
     subtitle: <SubtitleGroup subtitles={[longSubtitles, longSubtitles]}/>,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 4,
     title: longTitle,
     subtitle: <SubtitleGroup subtitles={[longSubtitles, longSubtitles, longSubtitles]}/>,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
   },
   {
     index: 5,
     title: longTitle,
     subtitle: <SubtitleGroup subtitles={[longSubtitles, longSubtitles, longSubtitles]}/>,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
 ];

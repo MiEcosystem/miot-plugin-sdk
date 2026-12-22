@@ -1,161 +1,89 @@
-'use strict';
+// ColorDemo previews public HyperOS component and token behavior.
+import React, { useContext, useMemo, useState } from 'react';
+import { View, Text, SectionList, StyleSheet } from 'react-native';
+import { ConfigContext, defaultColorToken, Fonts, Input } from 'miot/ui/hyperOSUI';
 
-import React from 'react';
-import { View, Text, ScrollView, StatusBar } from 'react-native';
-import { colorToken } from 'miot/ui/hyperOSUI';
-import { dynamicStyleSheet } from 'miot/ui/Style';
+export const colorSection = (name) => {
+  if (name.startsWith('static')) return 'Reference / Static';
+  if (name.startsWith('solid')) return 'Reference / ' + name.replace(/\d+$/, '');
+  return 'Semantic / ' + name.match(/^[a-z]+/)[0];
+};
 
-const CARD_BG = '#898989';
+export const colorSections = (tokens, query = '') => {
+  const groups = {};
+  Object.keys(tokens).filter(name => name.toLowerCase().includes(query.replace(/\s+/g, '').toLowerCase())).forEach(name => {
+    const title = colorSection(name);
+    if (!groups[title]) groups[title] = [];
+    groups[title].push(name);
+  });
+  return Object.keys(groups).sort().map(title => ({
+    title,
+    data: groups[title].sort((left, right) => {
+      const leftBase = left.replace(/\d+$/, '');
+      const rightBase = right.replace(/\d+$/, '');
+      return leftBase.localeCompare(rightBase) || Number(right.slice(rightBase.length) || 100) - Number(left.slice(leftBase.length) || 100);
+    }),
+  }));
+};
 
-const SECTIONS = [
-  {
-    heading: 'content',
-    rows: [
-      ['contentDisabledPrimary', 'contentDisabledSecondary', 'contentInverseDisabled', 'contentInverseNormal'],
-      ['contentPrimaryNormal', 'contentPrimaryPress', 'contentQuaternaryNormal', 'contentQuaternaryPress'],
-      ['contentSecondaryNormal', 'contentSecondaryPress', 'contentTertiaryNormal', 'contentTertiaryPress'],
-    ],
-  },
-  {
-    heading: 'surface',
-    rows: [
-      ['surfaceCardModal', 'surfaceCardPrimary', 'surfaceCardSubtle', 'surfaceCardTranslucent'],
-      ['surfaceModalBase', 'surfaceModalLow', 'surfacePageBase', 'surfacePageLow'],
-      ['surfacePopover', 'surfaceToast'],
-    ],
-  },
-  {
-    heading: 'fill',
-    rows: [
-      ['fillInverse', 'fillPrimary', 'fillQuaternary', 'fillSecondary'],
-      ['fillSwitchDisabled', 'fillSwitchNormal', 'fillTertiary'],
-    ],
-  },
-  {
-    heading: 'divider',
-    rows: [
-      ['dividerPrimary', 'dividerSecondary'],
-    ],
-  },
-  {
-    heading: 'accent',
-    rows: [
-      ['accentBlueContent', 'accentBlueFill', 'accentBlueLow', 'accentBlueSubtle'],
-      ['accentGreenContent', 'accentGreenFill', 'accentGreenLow', 'accentGreenSubtle'],
-      ['accentOrangeContent', 'accentOrangeFill', 'accentOrangeLow', 'accentOrangeSubtle'],
-      ['accentApricotOrangeFill', 'accentApricotOrangeContent', 'accentApricotOrangeLow', 'accentApricotOrangeSubtle'],
-      ['accentOsContent', 'accentOsFill', 'accentOsLow', 'accentOsSubtle'],
-      ['accentPurpleContent', 'accentPurpleFill', 'accentPurpleLow', 'accentPurpleSubtle'],
-      ['accentRedContent', 'accentRedFill', 'accentRedLow', 'accentRedSubtle'],
-      ['accentWathetContent', 'accentWathetFill', 'accentWathetLow', 'accentWathetSubtle'],
-      ['accentYellowContent', 'accentYellowFill', 'accentYellowLow', 'accentYellowSubtle'],
-    ],
-  },
-  {
-    heading: 'static',
-    rows: [
-      ['staticBlack', 'staticBlack10', 'staticBlack30', 'staticBlack40'],
-      ['staticBlack50', 'staticBlack80', 'staticWhite', 'staticWhite10'],
-      ['staticWhite15', 'staticWhite20', 'staticWhite30', 'staticWhite40'],
-      ['staticWhite50', 'staticWhite60', 'staticWhite70', 'staticWhite80'],
-    ],
-  },
-  {
-    heading: 'other',
-    rows: [
-      ['otherBorder', 'otherButtonPressed', 'otherListPressed', 'otherAlertShadow'],
-    ],
-  },
-  {
-    heading: 'mask',
-    rows: [
-      ['mask'],
-    ],
-  },
-];
-
-const formatLabel = (name) =>
-  name.replace(/([A-Z])/g, '/$1').replace(/^([a-z]+)\//, '$1/').toLowerCase().replace(/\/\//g, '/');
-
-const Swatch = ({ name }) => {
-  const color = colorToken[name];
+const ColorDemo = () => {
+  const { colorToken, colorScheme } = useContext(ConfigContext);
+  const [query, setQuery] = useState('');
+  const sections = useMemo(() => colorSections(defaultColorToken, query), [query]);
+  const visibleCount = sections.reduce((total, section) => total + section.data.length, 0);
   return (
-    <View style={styles.cardWrapper}>
-      <View style={styles.card}>
-        <View style={[styles.swatchColor, styles.swatchColorWrap, { backgroundColor: color }]} />
-        <Text style={styles.tokenName}>{formatLabel(name)}</Text>
+    <View style={[styles.page, { backgroundColor: colorToken.surfacePageLow }]}>
+      <View style={styles.header}>
+        <Text style={[styles.heading, { color: colorToken.contentPrimaryNormal }]}>
+          {'颜色 ' + visibleCount + ' / ' + Object.keys(defaultColorToken).length + ' · ' + colorScheme}
+        </Text>
+        <Input value={query} onChangeText={setQuery} keyboardType="ascii-capable" />
       </View>
+      <SectionList
+        sections={sections}
+        keyExtractor={name => name}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={styles.content}
+        renderSectionHeader={({ section }) => (
+          <Text style={[styles.heading, styles.section, { color: colorToken.contentPrimaryNormal }]}>{section.title + ' (' + section.data.length + ')'}</Text>
+        )}
+        renderItem={({ item: name }) => (
+          <View style={[styles.card, { backgroundColor: colorToken.surfaceCardPrimary }]}>
+            <Text selectable style={[styles.name, { color: colorToken.contentPrimaryNormal }]}>{name}</Text>
+            <View style={styles.modes}>
+              {['light', 'dark'].map(mode => (
+                <View key={mode} style={styles.mode}>
+                  <View style={[styles.swatch, { backgroundColor: defaultColorToken.surfaceCardPrimary[mode] }]}>
+                    <View style={[styles.paint, { backgroundColor: defaultColorToken[name][mode] }]} />
+                  </View>
+                  <Text selectable style={[styles.value, { color: colorToken.contentSecondaryNormal }]}>
+                    {mode + ' ' + defaultColorToken[name][mode].replace(/^xm/, '')}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+      />
     </View>
   );
 };
 
-const ColorDemo = () => (
-  <View style={styles.container}>
-    <StatusBar barStyle="dark-content" />
-    <ScrollView contentContainerStyle={styles.scrollContent}>
-      {SECTIONS.map((section) => (
-        <View key={section.heading} style={styles.section}>
-          <Text style={styles.heading}>{section.heading}</Text>
-          {section.rows.map((row, rowIndex) => (
-            <View key={rowIndex} style={styles.row}>
-              {row.map((tokenName) => (
-                <Swatch key={tokenName} name={tokenName} />
-              ))}
-            </View>
-          ))}
-        </View>
-      ))}
-    </ScrollView>
-  </View>
-);
-
-const styles = dynamicStyleSheet({
-  container: {
-    flex: 1,
-    backgroundColor: colorToken.surfacePageLow,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 40,
-  },
-  section: {
-    marginBottom: 14,
-  },
-  heading: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: CARD_BG,
-    marginBottom: 10,
-  },
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'stretch',
-  },
-  cardWrapper: {
-    flexBasis: '25%',
-    maxWidth: '25%',
-    padding: 4,
-  },
-  card: {
-    flex: 1,
-    backgroundColor: CARD_BG,
-    borderRadius: 12,
-    padding: 6,
-  },
-  swatchColorWrap: {
-    marginBottom: 6,
-  },
-  swatchColor: {
-    height: 24,
-    borderRadius: 8,
-  },
-  tokenName: {
-    fontSize: 10,
-    lineHeight: 12,
-    color: '#FFFFFF',
-  },
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  header: { paddingHorizontal: 16, paddingVertical: 12 },
+  content: { paddingHorizontal: 16, paddingBottom: 32 },
+  heading: { ...Fonts.fontSystem14Medium, marginBottom: 8 },
+  section: { marginTop: 12 },
+  card: { borderRadius: 12, padding: 12, marginBottom: 8 },
+  name: { ...Fonts.fontSystem14Medium, marginBottom: 8 },
+  modes: { flexDirection: 'row' },
+  mode: { flex: 1, marginRight: 8 },
+  swatch: { height: 32, borderRadius: 8, overflow: 'hidden' },
+  paint: { flex: 1 },
+  value: { ...Fonts.fontSystem12Regular, marginTop: 4 },
 });
 
 export default ColorDemo;

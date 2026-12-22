@@ -1,8 +1,8 @@
 'use strict';
 
-import React, { useState } from 'react';
-import { View, ScrollView, Text, TouchableOpacity } from 'react-native';
-import { ActionSheet, colorToken, Fonts, showToast } from 'miot/ui/hyperOSUI';
+import React, { useCallback, useRef, useState } from 'react';
+import { View, Text } from 'react-native';
+import { ActionSheet, BlockButton, colorToken, showToast } from 'miot/ui/hyperOSUI';
 import TestComponent from '../testComponent';
 import { dynamicStyleSheet } from 'miot/ui/Style';
 
@@ -118,27 +118,69 @@ const propConfigs = [
     defaultValue: '取消',
     category: 'content',
   },
+  {
+    name: 'onCancel',
+    type: 'pass',
+    defaultValue: () => showToast('配置的 onCancel'),
+    category: 'interaction',
+    passOptions: [{ label: '记录 onCancel', value: () => showToast('配置的 onCancel') }],
+  },
 ];
 
 const ActionSheetConfigDemo = () => {
   const [visible, setVisible] = useState(false);
   const [sheetProps, setSheetProps] = useState({});
+  const [events, setEvents] = useState([]);
+  const [cancelCount, setCancelCount] = useState(0);
+  const onCancelConfigRef = useRef();
+
+  const recordEvent = useCallback((event) => {
+    setEvents((previous) => [...previous.slice(-5), event]);
+  }, []);
+
+  const handlePropsChange = useCallback((props) => {
+    onCancelConfigRef.current = props.onCancel;
+    const options = (props.options || []).map((option) => ({
+      ...option,
+      onPress: () => {
+        recordEvent(`options.onPress: ${ option.label }`);
+        option.onPress?.();
+        setVisible(false);
+      },
+    }));
+    setSheetProps({ ...props, options });
+  }, [recordEvent]);
+
+  const handleCancel = useCallback(() => {
+    setCancelCount((previous) => previous + 1);
+    recordEvent('onCancel');
+    onCancelConfigRef.current?.();
+    setVisible(false);
+  }, [recordEvent]);
+
+  const handleOpen = useCallback(() => {
+    setEvents([]);
+    setCancelCount(0);
+    setVisible(true);
+  }, []);
 
   return (
     <View style={styles.container}>
       <TestComponent
         component={View}
         propConfigs={propConfigs}
-        onPropsChange={(props) => setSheetProps(props)}
+        onPropsChange={handlePropsChange}
       />
+      <Text style={styles.result}>onCancel 调用次数：{cancelCount}</Text>
+      <Text style={styles.result}>交互事件：{events.length ? events.join('\n') : '等待交互'}</Text>
       <ActionSheet
         {...sheetProps}
         visible={visible}
-        onCancel={() => setVisible(false)}
+        onCancel={handleCancel}
       />
-      <TouchableOpacity style={styles.trigger} onPress={() => setVisible(true)}>
-        <Text style={styles.triggerText}>点击拉起 ActionSheet</Text>
-      </TouchableOpacity>
+      <View style={styles.trigger}>
+        <BlockButton title="点击拉起 ActionSheet" type="primary" onPress={handleOpen} />
+      </View>
     </View>
   );
 };
@@ -151,14 +193,14 @@ const styles = dynamicStyleSheet({
   trigger: {
     marginHorizontal: 24,
     marginVertical: 24,
-    borderRadius: 12,
-    backgroundColor: colorToken.accentBlueSubtle,
-    paddingVertical: 14,
     alignItems: 'center',
   },
-  triggerText: {
-    ...Fonts.fontSystem16Medium,
-    color: colorToken.accentBlueContent,
+  result: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    color: colorToken.contentSecondaryNormal,
+    fontSize: 14,
+    lineHeight: 20,
   },
 });
 
