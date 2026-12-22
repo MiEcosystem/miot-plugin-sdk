@@ -39,6 +39,7 @@ import MHMapDemo from "./ThirdPartDemo/MHMapDemo"; // 旧 设置页面-高德地
 import ThirdPartyDemo from "./ThirdPartDemo/ThirdPartyDemo"; // 第三方库
 import UIDemo from "./UIComponent/UIDemo"; // UI入口
 import SoftKeyboardAdapterTestDemo from "./UIComponent/SoftKeyboardAdapterTestDemo";
+import InputKeyboardDemo from "./UIComponent/InputKeyboardDemo";
 
 // ul
 import TitleBarDemo from "./tutorial/TitleBarDemo"; //  ui-导航栏使用
@@ -535,6 +536,7 @@ function createRootStack(initPage) {
       ServiceDemo,
       UIDemo,
       SoftKeyboardAdapterTestDemo: SoftKeyboardAdapterTestDemo,
+      InputKeyboardDemo,
       TabBarDemo,
       RadioExample,
       CheckboxDemo,

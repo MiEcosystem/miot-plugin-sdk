@@ -538,6 +538,27 @@ export default {
      return Promise.resolve(null);
   },
   /**
+   * 设置当前插件页在键盘弹出时，点击输入框以外区域是否保持键盘（仅 iOS 需要设置）
+   * iOS 米家默认点击页面任意位置都会收起键盘，ScrollView 的 keyboardShouldPersistTaps 设为 handled / always 也不生效。
+   * 开启后关闭该默认行为，ScrollView 内是否收键盘改由 keyboardShouldPersistTaps 决定，与 Android 一致。
+   * 作用范围：所有插件页及其弹出的 Modal（含 mhui Drawer / Dialog），原生页面不受影响。
+   * 时机由插件自己控制：需要保持键盘时开启，不需要时（如关闭浮层、跳到插件内其他页面）务必主动关闭。
+   * 插件页被原生页面或其他插件覆盖时自动暂停、返回时恢复；插件页销毁时兜底关闭。
+   * 输入框已聚焦后再开启或关闭，同样立即生效。
+   * 低于 10122 的米家 App 没有此方法，调用前需判断 Host.apiLevel。
+   * @since 10122
+   * @param {boolean} enable true: 开启键盘保持；false: 恢复默认（点击任意位置收键盘），默认 false
+   * @returns {Promise<boolean>} 设置成功返回 true；Android 无需设置，直接返回 true
+   * @example
+   * // 页面获得焦点（willFocus）时开启，失去焦点（willBlur）时关闭
+   * if (Host.apiLevel >= 10122) {
+   *   Host.pageKeyboardPersistTaps(true).catch(() => null);
+   * }
+   */
+  pageKeyboardPersistTaps(enable) {
+     return Promise.resolve(null);
+  },
+  /**
      * 检测Android系统位置服务(不同于权限)是否打开  only Android
      *  @since 10038
      * @returns {Promise<Object>}

@@ -9,7 +9,7 @@ import {
   StyleSheet,
   Text,
   TouchableHighlight,
-  View
+  View,
 } from "react-native";
 import Logger from "../Logger";
 
@@ -18,7 +18,7 @@ export default class UIDemo extends React.Component {
     super(props);
     Logger.trace(this);
     let ds = new ListView.DataSource({
-      rowHasChanged: (r1, r2) => r1 !== r2
+      rowHasChanged: (r1, r2) => r1 !== r2,
     });
     this.state = {
       dataSource: ds.cloneWithRows([
@@ -62,7 +62,7 @@ export default class UIDemo extends React.Component {
               confirm={"确认"}
               visible={true}
             />
-          )
+          ),
         },
         {
           name: "样式选择器",
@@ -76,7 +76,7 @@ export default class UIDemo extends React.Component {
               confirm={"确认"}
               visible={true}
             />
-          )
+          ),
         },
         { name: "ImageCapInsetDemo", router: "ImageCapInsetDemo" },
         { name: "ImageButtonDemo", router: "ImageButtonDemo" },
@@ -86,16 +86,17 @@ export default class UIDemo extends React.Component {
         { name: "ColorSelectorDemo", router: "ColorSelectorDemo" },
         {
           name: "MiotAndroidScrollViewDemo(仅Android)",
-          router: "MiotAndroidScrollViewDemo"
+          router: "MiotAndroidScrollViewDemo",
         },
         { name: "绝对定位点击测试", router: "AbsoluteTouch" },
         { name: "输入法软键盘适配测试", router: "SoftKeyboardAdapterTestDemo" },
+        { name: "Input 键盘保持验证", router: "InputKeyboardDemo" },
         { name: "创建窗帘组", router: "CurtainGroupPage" },
         { name: "RobotMapDemo", router: "RobotMapDemo" },
         // { name: "SparkLines", router: "SparkLines" },
         // { name: "Tabs", router: "Tabs" },
-        { name: "YMDDatePickerDemo", router: "YMDDatePickerDemo" }
-      ])
+        { name: "YMDDatePickerDemo", router: "YMDDatePickerDemo" },
+      ]),
     };
   }
 
@@ -138,7 +139,7 @@ export default class UIDemo extends React.Component {
     console.log(`row${ router }clicked!`);
     this.props.navigation.navigate(router, {
       title: name,
-      messageDialog: messageDialog
+      messageDialog: messageDialog,
     });
     Logger.trace(this, this._pressRow, { page: router, name: name });
   }
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#ffffff",
     marginBottom: 0,
-    marginTop: 0
+    marginTop: 0,
   },
 
   rowContainer: {
@@ -164,25 +165,25 @@ const styles = StyleSheet.create({
     paddingLeft: 23,
     paddingRight: 23,
     alignItems: "center",
-    flex: 1
+    flex: 1,
   },
   list: {
-    alignSelf: "stretch"
+    alignSelf: "stretch",
   },
 
   title: {
     fontSize: 15,
     color: "#333333",
     alignItems: "center",
-    flex: 1
+    flex: 1,
   },
   subArrow: {
     width: 7,
-    height: 14
+    height: 14,
   },
   separator: {
     height: 1 / PixelRatio.get(),
     backgroundColor: "#e5e5e5",
-    marginLeft: 20
-  }
+    marginLeft: 20,
+  },
 });
