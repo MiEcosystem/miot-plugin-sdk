@@ -269,6 +269,24 @@ export class BasicDevice {
     return {};
   }
   /**
+   * 获取当前账号下指定设备的跨设备对象，用于访问插件当前设备以外的同账号设备（自有 / 家人共享 / 被分享）。
+   * 当前设备请直接使用 Device。
+   * @since 10122(11.12)
+   * @param {string} did 目标设备 did
+   * @returns {Promise<CrossDevice>}
+   *   resolve：目标设备的跨设备对象。同一个 did 多次调用返回同一个对象
+   *   reject：{code, message}
+   *     -1：参数非法（did 为空，或为当前设备 did），或当前 App 版本不支持
+   *     -2：无权限访问（当前插件 model 不在跨设备白名单中）
+   *     -3：设备不存在（不在当前账号设备列表中）
+   * @example
+   * const crossDevice = await Device.getCrossDevice(did);
+   */
+  @report
+  getCrossDevice(did) {
+     return Promise.resolve(null);
+  }
+  /**
      *设备是否已经可用,没有did的设备的插件，可能调用此方法判断接口是否可用。此方法没什么其他存在的意义，一般也不需要使用此方法
      * @return {boolean}
      * @readonly
@@ -862,6 +880,9 @@ export class BasicDevice {
    *
    */
   get extra() {
+    if (__DEV__ && console.warn) {
+      console.warn("extra deprecated since 10032 此字段后台无人维护，也无人知道它存在的含义，故废弃。");
+    }
     return Properties.of(this).extrainfo || Properties.of(this).extra;
   }
   /**

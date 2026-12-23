@@ -417,5 +417,10 @@ const API_REPO = {
   '/miot/camera/app/v1/get/deviceRights': {}, // 微信权益查询
   '/miot/camera/app/v1/put/deviceRights': {}, // 微信权益领取
   '/common/app/get/thumbnail': {}, // 获取最后一个云存图片
+  // 储能电站：子设备批量 OTA
+  '/v2/device/multi_check_device_version_v2': {}, // 批量检测设备固件版本 @since 10122(11.12)
+  // 储能电站：电站与子设备关系管理
+  '/v2/device/update_power_station_releation': {}, // 增加/删除电站与子设备关联 @since 10122(11.12)
+  '/v2/device/bind_power_station': {}, // 创建电站 @since 10122(11.12)
 };
 export default API_REPO;

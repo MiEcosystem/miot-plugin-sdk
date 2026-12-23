@@ -76,6 +76,12 @@ export default class HostDemo extends React.Component {
         },
       },
       {
+        'name': '任意View离屏渲染截图-convertViewToImage',
+        'func': () => {
+          this.props.navigation.navigate('ConvertViewToImageDemo', { title: '任意View离屏渲染截图-convertViewToImage' });
+        },
+      },
+      {
         'name': '本地KV存储-storage',
         'func': () => {
           this.props.navigation.navigate('KVStorageDemo', { title: '本地KV存储-storage' });

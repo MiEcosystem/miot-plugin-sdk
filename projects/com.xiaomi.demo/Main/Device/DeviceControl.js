@@ -28,6 +28,12 @@ export default class UIDemo extends React.Component {
   _createMenuData() {
     this._menuData = [
       {
+        'name': '跨设备订阅 Demo',
+        'func': () => {
+          this.props.navigation.navigate('CrossDeviceDemo', { title: '跨设备订阅 Demo' });
+        },
+      },
+      {
         'name': '新国标设备控制Demo',
         'func': () => {
           this.props.navigation.navigate('NewGBControlDemo', { title: '新国标设备控制Demo' });

@@ -75,7 +75,8 @@
       "xiaomi.lock.m30max",
       "xiaomi.lock.4cb",
       "xiaomi.lock.4cs",
-      "xiaomi.lock.5cg"
+      "xiaomi.lock.5cg",
+      "xiaomi.lock.5pro2"
     ],
     "getDevicesWithModel": [
       "chuangmi.plug.m3",

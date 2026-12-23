@@ -16,6 +16,7 @@
  */
 // new
 import RootDevice, { DeviceEvent as MIOTDeviceEvent } from './device/BasicDevice';
+import { CrossDeviceEvent as MIOTCrossDeviceEvent } from './device/CrossDeviceEvent';
 import ClassicBluetoothFactory, { ClassicBluetoothEvent as MIOTClassicBluetoothEvent } from './device/bluetooth/ClassicDevice';
 import BluetoothFactory from './device/bluetooth';
 import { BluetoothEvent as MIOTBluetoothEvent } from './device/bluetooth/BluetoothDevice';
@@ -90,6 +91,13 @@ console.log(device);
  * @export
  */
 export const DeviceEvent = MIOTDeviceEvent;
+/**
+ * 跨设备事件，接收 crossDevice.getDeviceWifi().subscribeMessages 订阅到的消息
+ * {@link module:miot/device~CrossDeviceEvent}
+ * @since 10122(11.12)
+ * @export
+ */
+export const CrossDeviceEvent = MIOTCrossDeviceEvent;
 /**
  * 当前设备属性缓存
  * {@link module:miot/Properties}
@@ -172,10 +180,10 @@ import * as Utils from './utils';
  * @export
  */
 export default {
-  Device, DeviceEvent, Bluetooth, BluetoothEvent, ClassicBluetooth, ClassicBluetoothEvent,
+  Device, DeviceEvent, CrossDeviceEvent, Bluetooth, BluetoothEvent, ClassicBluetooth, ClassicBluetoothEvent,
   API_LEVEL, Package, PackageEvent, Entrance, DeviceProperties,
   Service, Host, System, HostEvent, Resources, ECCCrypto,
   SceneType,
   FileEvent, AudioEvent, MemoryWarningEvent,
-  Utils, DarkMode
+  Utils, DarkMode,
 };

@@ -1446,6 +1446,10 @@ export default class CommonSetting extends React.Component {
         return key !== AllOptions.LOCATION && key !== AllOptions.SHARE && key !== AllOptions.FREQ_DEVICE;
       });
     }
+    // 产品配置不支持共享（permission_control = 3，如储能电站）时，不展示「共享设备」
+    if (Device.deviceConfigInfo?.permission_control === 3) {
+      keys = keys.filter((key) => key !== AllOptions.SHARE);
+    }
     // 配合C501标插安全设置权重需求
     if (Device.model == "chuangmi.camera.079ac1" || Device.model == "chuangmi.camera.079ae2") {
       AllOptionsWeight[AllOptions.SECURITY] = 24;

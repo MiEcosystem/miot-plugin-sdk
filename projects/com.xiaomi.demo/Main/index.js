@@ -118,10 +118,12 @@ import DeviceDemo from "./Device/DeviceDemo";
 import InterconnectionDemo from "./Device/InterconnectionDemo";
 import WechatUnlockDemo from "./Device/WechatUnlockDemo";
 import NewGBControlDemo from "./Device/NewGBControlDemo";
+import CrossDeviceDemo from "./Device/CrossDeviceDemo";
 /** ******    Host 部分   ******* */
 import HostDemo from "./Host";
 import HostEventDemo from "./Host/HostEventDemo";
 import FileDemo from "./Host/FileDemo";
+import ConvertViewToImageDemo from "./Host/ConvertViewToImageDemo";
 import PhotoDemo from "./Host/PhotoDemo";
 import PadScrollDemo from "./Host/PadScrollDemo";
 import RockerViewDemo from "./Host/RockerViewDemo";
@@ -520,6 +522,7 @@ function createRootStack(initPage) {
       RPCControl,
       DeviceDemo,
       NewGBControlDemo,
+      CrossDeviceDemo,
       InterconnectionDemo,
       WechatUnlockDemo,
       BTInterconnection,
@@ -694,6 +697,7 @@ function createRootStack(initPage) {
 
       KVStorageDemo: KVStorageDemo,
       FileDemo: FileDemo,
+      ConvertViewToImageDemo: ConvertViewToImageDemo,
       PhotoDemo: PhotoDemo,
       DownloadFontDemo,
 

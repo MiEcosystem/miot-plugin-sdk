@@ -53,6 +53,7 @@
  */
 // new
 import BasicDevice, { DeviceEvent as MIOTDeviceEvent } from './BasicDevice';
+import { CrossDeviceEvent as MIOTCrossDeviceEvent } from './CrossDeviceEvent';
 import MIOTBluetooth from './bluetooth';
 import { IBluetooth as BluetoothDevice, BluetoothEvent as MIOTBluetoothEvent } from './bluetooth/BluetoothDevice';
 import { IBluetoothService as MIOTIBluetoothService, IBluetoothCharacteristic as MIOTIBluetoothCharacteristic } from './bluetooth/CoreBluetooth';
@@ -67,6 +68,7 @@ BasicDevice.constructor.prototype.createWiFiDeviceInstance = () => {
 //
 export const Device = BasicDevice;
 export const DeviceEvent = MIOTDeviceEvent;
+export const CrossDeviceEvent = MIOTCrossDeviceEvent;
 export const Bluetooth = MIOTBluetooth;
 export const BluetoothEvent = MIOTBluetoothEvent;
 export const IBluetooth = BluetoothDevice;
@@ -76,5 +78,5 @@ export const ClassicBluetoothEvent = MIOTClassicBluetoothEvent;
 export const IBluetoothService = MIOTIBluetoothService;
 export const IBluetoothCharacteristic = MIOTIBluetoothCharacteristic;
 export default {
-  Device, DeviceEvent, Bluetooth, BluetoothEvent, IBluetooth, IBluetoothLock, ClassicBluetooth, ClassicBluetoothEvent, IBluetoothService, IBluetoothCharacteristic, Interconnection
+  Device, DeviceEvent, CrossDeviceEvent, Bluetooth, BluetoothEvent, IBluetooth, IBluetoothLock, ClassicBluetooth, ClassicBluetoothEvent, IBluetoothService, IBluetoothCharacteristic, Interconnection,
 };
