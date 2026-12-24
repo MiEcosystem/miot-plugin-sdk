@@ -10,6 +10,7 @@ export default {
   btGateway: '蓝牙网关',
   voiceAuth: '语音授权',
   ifttt: '智能场景',
+  deviceReplace: '设备替换',
   productBaike: '产品百科',
   firmwareUpgrade: '固件升级',
   firmwareUpdate: '固件更新',

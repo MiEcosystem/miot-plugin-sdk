@@ -10,6 +10,7 @@ export default {
   btGateway: 'BLE gateway',
   voiceAuth: 'Voice authorization',
   ifttt: 'Automation',
+  deviceReplace: 'Replace device',
   productBaike: 'Product info',
   firmwareUpgrade: 'Firmware update',
   firmwareUpdate: 'Firmware update',

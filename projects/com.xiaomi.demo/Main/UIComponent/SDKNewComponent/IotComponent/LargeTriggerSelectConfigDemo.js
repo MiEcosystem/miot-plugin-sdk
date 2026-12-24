@@ -84,6 +84,12 @@ const propConfigs = [
     category: 'state',
   },
   {
+    name: 'showIcon',
+    type: 'boolean',
+    defaultValue: true,
+    category: 'content',
+  },
+  {
     name: 'onChange',
     type: 'pass',
     category: 'interaction',

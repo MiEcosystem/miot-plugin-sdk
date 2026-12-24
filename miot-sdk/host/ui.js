@@ -1419,21 +1419,99 @@ class IUi {
    openConfigRouterSubPage() {
    }
    /**
+   * 打开地图选点弹框，用户在地图上选择一个位置，结果通过 callbackEvent 自定义事件返回。
    * @since 10102
-   * 打开选择位置地图弹框
-   * @param
-   * param.title(string) 标题
-   * param.message(string) 副标题
-   * param.homeId(string)  家庭Id 不传默认当前家庭Id
-   * param.titleType(string) title类型(sunrise/sunset) 当title和message都不传时 会根据这个类型展示不同的默认title以及messge
-   * param.callbackEvent(string) 回调事件类型 会通过这个发送自定义事件
-   * @return{Promise} 弹框点确定成功通过callbackEvent 自定义事件返回
+   * 10122（米家 11.12）起新增 mapType、apiKey 入参和 addr、error 回参：mapType 传 1 使用新地图（海外为谷歌地图），需配合 apiKey 使用。
+   *
+   * @param {object} param
+   * @param {string} param.callbackEvent 必传。回调事件名，插件用 DeviceEventEmitter 监听这个事件拿到结果
+   * @param {string} [param.title] 弹框标题
+   * @param {string} [param.message] 弹框副标题
+   * @param {string} [param.homeId] 家庭 ID，不传默认当前家庭。地图打开时先定位到该家庭已设置的位置，家庭没有设置位置时定位到手机当前位置。只用于确定初始位置，不会修改家庭位置
+   * @param {string} [param.titleType] 默认文案类型，可选 sunrise（日出）/ sunset（日落）。仅在 title 和 message 都不传时生效，弹框显示对应的默认标题和副标题
+   * @param {number} [param.mapType] 地图类型，since 10122（米家 11.12）。
+   *   - 0：老地图（默认，不传同 0），行为与之前一致
+   *   - 1：新地图，10122（米家 11.12）起启用。海外为谷歌地图，需配合 apiKey 使用
+   * @param {string} [param.apiKey] 谷歌地图 apiKey。since 10122。mapType 为 1 且在海外时必传，否则返回 error
+   *
+   * @returns {void} 无返回值，结果通过 callbackEvent 返回：
+   * - 用户点「确定」：返回选中的位置
+   * - 出错（如 mapType 为 1、在海外但未传 apiKey）：不打开弹框，直接返回 error
+   * - 用户取消：不返回
+   *
+   * 返回字段：
+   * - latitude {string|number} 纬度，建议用 Number() 转换后使用
+   * - longitude {string|number} 经度，建议用 Number() 转换后使用
+   * - addr {string} 选中位置的地址。since 10122
+   * - home_addr {string} 同 addr，保留用于兼容，新插件请使用 addr
+   * - city_id {string} 城市 ID，海外可能为空
+   * - placeID {string} 谷歌地图地点 ID，仅 mapType 为 1、海外谷歌地图选点时返回，可用于 Host.locale.getLocationByPlaceId 查询经纬度。since 10122
+   * - error {object} 出错时返回，正常时没有该字段。since 10122
+   *   - code {number} 错误码。-1：mapType 为 1、在海外但未传 apiKey
+   *   - message {string} 错误说明
+   *
+   * 成功示例：
    * {
-        "city_id" = 101010100;
-        "home_addr" = "xx";
-        latitude = "40.06043341349643";
-        longitude = "116.3078702476689";
-    };
+   *   "latitude": "40.06043341349643",
+   *   "longitude": "116.3078702476689",
+   *   "addr": "北京市海淀区西二旗",
+   *   "home_addr": "北京市海淀区西二旗",
+   *   "city_id": "101010100"
+   * }
+   *
+   * 失败示例：
+   * {
+   *   "error": { "code": -1, "message": "apiKey is required overseas" }
+   * }
+   *
+   * @example
+   * import React, { useEffect } from 'react';
+   * import { Host } from 'miot';
+   * import { DeviceEventEmitter } from 'react-native';
+   *
+   * const EVENT = 'onSelectLocation';
+   *
+   * const onResult = (res) => {
+   *   if (res.error) {
+   *     console.log('选点失败', res.error.code, res.error.message);
+   *     return;
+   *   }
+   *   console.log('选中位置', Number(res.latitude), Number(res.longitude), res.addr);
+   * };
+   *
+   * // 需要选点时打开弹框，可多次调用，共用页面注册的监听
+   * const openMap = () => {
+   *   Host.ui.openSelectLocationMapDialog({
+   *     title: '选择位置',
+   *     message: '拖动地图选择设备所在位置',
+   *     callbackEvent: EVENT,
+   *     mapType: 1, // 新地图，海外为谷歌地图
+   *     apiKey: 'your-api-key' // mapType 为 1 时海外必传
+   *   });
+   * };
+   *
+   * // 写法一：类组件
+   * class SelectLocationPage extends React.Component {
+   *   componentDidMount() {
+   *     // 页面挂载时注册监听
+   *     this.subscription = DeviceEventEmitter.addListener(EVENT, onResult);
+   *   }
+   *
+   *   componentWillUnmount() {
+   *     // 页面卸载时移除监听
+   *     this.subscription && this.subscription.remove();
+   *   }
+   * }
+   *
+   * // 写法二：函数组件
+   * function SelectLocationPage() {
+   *   useEffect(() => {
+   *     // 页面挂载时注册监听
+   *     const subscription = DeviceEventEmitter.addListener(EVENT, onResult);
+   *     // 返回的函数在页面卸载时执行，移除监听
+   *     return () => subscription.remove();
+   *   }, []);
+   * }
    */
    @report
    openSelectLocationMapDialog(param) {
@@ -1481,6 +1559,26 @@ class IUi {
    */
     @report
   openDeviceHubGatewayPage(param = {}) {
+  }
+  /**
+   * 打开「开关和灯关联（存量）」绑定页，页面关闭后回调关联结果。
+   * Android、iOS 双端支持。页面自行请求 /app/v2/device/get_switch_light_conn 拉取该按键推荐的灯，家庭取开关所在家庭。
+   * @since 10122
+   * @param {string} switchKeyDid 开关按键 did（必填）：多键为拆分按键 did，格式 `{开关did}.s{siid}`，如 `"123456.s2"`；单键为原始 did，如 `"123456"`。
+   * @return {Promise} 页面正常关闭时 resolve({code:0, data:{result, group_did?}})：
+   *   result 为 `associated` / `rejected` / `invalid` / `cancelled`，group_did 仅在流程中创建过灯组时返回；
+   *   did 为空或当前页面不可用时 reject({code:-1, message})。
+   *   注意：多键 did 的 siid 不合法（如 `"123456.s0"`）、家庭或开关找不到时页面不展示，直接以 result=`cancelled` resolve。
+   * @example
+   * import { Host } from 'miot';
+   * Host.ui.openSwitchLightAssociationPage('123456.s2')
+   *   .then((res) => console.log('result:', res.data.result, 'groupDid:', res.data.group_did))
+   *   .catch((err) => console.log('open failed:', err.message));
+   */
+  @report
+  openSwitchLightAssociationPage(switchKeyDid) {
+    return new Promise((resolve, reject) => {
+    });
   }
   /**
    * 打开紧急事件电话呼叫页面

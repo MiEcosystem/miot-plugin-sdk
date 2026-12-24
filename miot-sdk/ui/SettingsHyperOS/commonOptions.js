@@ -13,6 +13,7 @@ import useFreqDeviceInfo from '../../hooks/useFreqDeviceInfo';
 import useUsedOnMiHome, { switchUsedOnMiHome } from '../../hooks/useUsedOnMiHome';
 import useDeviceRoomInfo from '../../hooks/useDeviceRoomInfo';
 import useCariotDevice from '../../hooks/useCariotDevice';
+import useDeviceReplaceVisible, { openDeviceReplacePage } from '../../hooks/useDeviceReplace';
 import { showDeviceService } from '../../hooks/useDeviceService';
 import AutoOTAABTestHelper from '../../utils/autoota_abtest_helper';
 import {
@@ -127,6 +128,30 @@ const innerOptions = {
     title: () => I18n.ifttt,
     onPress: () => {
       Service.scene.openIftttAutoPage();
+    },
+  },
+  // 设备替换：是否展示完全由原生 isDeviceReplaceVisible 决定
+  deviceReplace: {
+    exportKey: 'DEVICE_REPLACE',
+    isDefault: true,
+    Component: (params) => {
+      const { showDots = [] } = params;
+      const visible = useDeviceReplaceVisible();
+      const [clicked, click] = useClicked('deviceReplace');
+      if (!visible) {
+        return null;
+      }
+      return (
+        <ListItem
+          key={'deviceReplace'}
+          title={I18n.deviceReplace}
+          actionType="navigate"
+          badge={showDots.includes('deviceReplace') && !clicked}
+          onPress={delegatePress(() => {
+            openDeviceReplacePage().catch(() => {});
+          }, params, 'deviceReplace', click)}
+        />
+      );
     },
   },
   firmwareUpgrade: {
@@ -435,4 +460,4 @@ const innerOptions = {
   },
 };
 export default innerOptions;
-export const commonOptions = ['deviceCall', 'deviceService', 'share', 'ifttt', 'firmwareUpgrade', 'help', 'security', 'addToDesktop', 'usedOnMiHome', 'freqDevice', 'freqCamera', 'defaultPlugin', 'pairMode'];
+export const commonOptions = ['deviceCall', 'deviceService', 'share', 'ifttt', 'deviceReplace', 'firmwareUpgrade', 'help', 'security', 'addToDesktop', 'usedOnMiHome', 'freqDevice', 'freqCamera', 'defaultPlugin', 'pairMode'];

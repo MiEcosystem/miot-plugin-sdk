@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { Drawer, BlockButton, colorToken } from 'miot/ui/hyperOSUI';
+import { Drawer, BlockButton, colorToken, hyperOSDrawer } from 'miot/ui/hyperOSUI';
 import TestComponent from '../testComponent';
 import { dynamicStyleSheet } from 'miot/ui';
 
@@ -76,6 +76,26 @@ const DrawerDemo = () => {
       </Drawer>
       <View style={styles.buttonWrapper}>
         <BlockButton title="打开抽屉" type="primary" onPress={() => setVisible(true)} />
+        <View style={styles.buttonGap} />
+        <BlockButton
+          title="函数式打开"
+          type="normal"
+          onPress={() =>
+            hyperOSDrawer.show({
+              ...drawerProps,
+              title: drawerProps.title || '抽屉标题',
+              children: (
+                <ScrollView style={styles.drawerContent}>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <View key={i} style={styles.contentItem}>
+                      <Text style={styles.contentText}>列表项 {i + 1}</Text>
+                    </View>
+                  ))}
+                </ScrollView>
+              ),
+            })
+          }
+        />
       </View>
     </View>
   );
@@ -89,6 +109,9 @@ const styles = dynamicStyleSheet({
   buttonWrapper: {
     paddingHorizontal: 24,
     paddingVertical: 24,
+  },
+  buttonGap: {
+    height: 12,
   },
   drawerContent: {
     flexShrink: 1,

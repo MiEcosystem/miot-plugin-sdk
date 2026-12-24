@@ -1,3 +1,4 @@
+// LargeEntranceDemo previews public HyperOS component behavior.
 'use strict';
 
 import React, { useState, useEffect } from 'react';
@@ -16,7 +17,7 @@ const source1Data1 = [
   {
     index: 1,
     title: '列表主文字',
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
@@ -25,14 +26,14 @@ const source1Data1 = [
     subtitle: '列表副文字',
     value: '状态',
     badge: true,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
     index: 3,
     title: '列表主文字',
     subtitle: '列表副文字',
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
@@ -41,7 +42,7 @@ const source1Data1 = [
     value: '状态',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字']}/>,
     badge: true,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
@@ -50,7 +51,7 @@ const source1Data1 = [
     value: '状态',
     subtitle: <SubtitleGroup subtitles={['列表副文字', '列表副文字', '列表副文字']}/>,
     badge: true,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
 ];
@@ -96,7 +97,7 @@ const source2Data1 = [
   {
     index: 1,
     title: longTitle,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
@@ -105,14 +106,14 @@ const source2Data1 = [
     subtitle: longSubtitle,
     value: longValue,
     badge: true,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
     index: 3,
     title: longTitle,
     subtitle: longSubtitle,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
@@ -121,7 +122,7 @@ const source2Data1 = [
     value: longValue,
     subtitle: <SubtitleGroup subtitles={[longSubtitles, longSubtitles]}/>,
     badge: true,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
   {
@@ -130,7 +131,7 @@ const source2Data1 = [
     value: longValue,
     subtitle: <SubtitleGroup subtitles={[longSubtitles, longSubtitles, longSubtitles]}/>,
     badge: true,
-    leadingIcon: <Circle fill={colorToken.contentPrimaryNormal} />,
+    leadingIcon: <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />,
     onPress: () => console.log(4),
   },
 ];

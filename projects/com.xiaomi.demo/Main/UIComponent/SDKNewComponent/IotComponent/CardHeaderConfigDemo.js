@@ -1,3 +1,4 @@
+// CardHeaderConfigDemo previews public HyperOS component and token behavior.
 'use strict';
 
 import React from 'react';
@@ -10,7 +11,7 @@ import { Circle } from 'miot/ui/icons';
 const groupIcon = require('../../images/group.png');
 const icon = <Image source={groupIcon} style={{ width: 40, height: 40, borderRadius: 8 }} />;
 const smallIcon = <Image source={groupIcon} style={{ width: 24, height: 24, borderRadius: 4 }} />;
-const svgIcon = <Circle fill={colorToken.contentPrimaryNormal} />;
+const svgIcon = <Circle width={18} height={18} fill={colorToken.contentPrimaryNormal} />;
 
 const propConfigs = [
   { name: 'title', type: 'string', defaultValue: '卡片头部', category: 'content' },

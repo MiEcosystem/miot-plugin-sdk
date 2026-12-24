@@ -155,6 +155,8 @@ import PageLayoutDemo from "./UIComponent/SDKNewComponent/LayoutComponent/PageLa
 import LayoutDemo from "./UIComponent/SDKNewComponent/LayoutComponent/LayoutDemo";
 import SettingsHyperOSDemo from "./UIComponent/SDKNewComponent/PageComponent/SettingsHyperOSDemo";
 import NewListCardDemo from "./UIComponent/SDKNewComponent/BasicComponent/ListCardDemo";
+import SectionTitleDemo from "./UIComponent/SDKNewComponent/BasicComponent/SectionTitleDemo";
+import SectionTitleConfigDemo from "./UIComponent/SDKNewComponent/BasicComponent/SectionTitleConfigDemo";
 import ActionListItemConfigDemo from "./UIComponent/SDKNewComponent/BasicComponent/ActionListItemConfigDemo";
 import SelectListConfigDemo from "./UIComponent/SDKNewComponent/BasicComponent/SelectListConfigDemo";
 import ListCardConfigDemo from "./UIComponent/SDKNewComponent/BasicComponent/ListCardConfigDemo";
@@ -190,6 +192,8 @@ import MediumListEntranceConfigDemo from "./UIComponent/SDKNewComponent/IotCompo
 import CircularButtonDemo from "./UIComponent/SDKNewComponent/IotComponent/CircularButtonDemo";
 import CircularButtonConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/CircularButtonConfigDemo";
 import CardHeaderConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/CardHeaderConfigDemo";
+import ModuleTitleDemo from "./UIComponent/SDKNewComponent/IotComponent/ModuleTitleDemo";
+import ModuleTitleConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/ModuleTitleConfigDemo";
 import IotSliderConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/SliderConfigDemo";
 import IotSliderWithToggleConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/SliderWithToggleConfigDemo";
 import LargeVariantSwitchConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/LargeVariantSwitchConfigDemo";
@@ -229,6 +233,8 @@ import IotDataItemDemo from "./UIComponent/SDKNewComponent/IotComponent/DataItem
 import IotDataItemConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/DataItemConfigDemo";
 import IotDataGroupDemo from "./UIComponent/SDKNewComponent/IotComponent/DataGroupDemo";
 import IotDataGroupConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/DataGroupConfigDemo";
+import DeviceInfoViewDemo from "./UIComponent/SDKNewComponent/IotComponent/DeviceInfoViewDemo";
+import DeviceInfoViewConfigDemo from "./UIComponent/SDKNewComponent/IotComponent/DeviceInfoViewConfigDemo";
 import LargeEntranceDemo from "./UIComponent/SDKNewComponent/IotComponent/LargeEntranceDemo";
 import StepperDemo from "./UIComponent/SDKNewComponent/IotComponent/StepperDemo";
 import LargeVariantSwitchDemo from "./UIComponent/SDKNewComponent/IotComponent/LargeVariantSwitchDemo";
@@ -266,6 +272,8 @@ import CustomDialogDemo from "./UIComponent/SDKNewComponent/BasicComponent/Custo
 import PickerDialogDemo from "./UIComponent/SDKNewComponent/BasicComponent/PickerDialogDemo";
 import DatePickerDialogDemo from "./UIComponent/SDKNewComponent/BasicComponent/DatePickerDialogDemo";
 import DatePickerDialogConfigDemo from "./UIComponent/SDKNewComponent/BasicComponent/DatePickerDialogConfigDemo";
+import FunctionalDialogDemo from "./UIComponent/SDKNewComponent/BasicComponent/FunctionalDialogDemo";
+import FunctionalDialogConfigDemo from "./UIComponent/SDKNewComponent/BasicComponent/FunctionalDialogConfigDemo";
 import NoticeBarDemo from "./UIComponent/SDKNewComponent/BasicComponent/NoticeBarDemo";
 import PopMenusDemo from "./UIComponent/SDKNewComponent/BasicComponent/PopMenusDemo";
 import PopMenusPositionDemo from "./UIComponent/SDKNewComponent/BasicComponent/PopMenusPositionDemo";
@@ -397,6 +405,8 @@ function createRootStack(initPage) {
       LayoutDemo,
       SettingsHyperOSDemo,
       NewListCardDemo,
+      SectionTitleDemo,
+      SectionTitleConfigDemo,
       ActionListItemConfigDemo,
       SelectListConfigDemo,
       ListCardConfigDemo,
@@ -433,6 +443,8 @@ function createRootStack(initPage) {
       CircularButtonDemo,
       CircularButtonConfigDemo,
       CardHeaderConfigDemo,
+      ModuleTitleDemo,
+      ModuleTitleConfigDemo,
       IotSliderConfigDemo,
       IotSliderWithToggleConfigDemo,
       LargeVariantSwitchConfigDemo,
@@ -448,6 +460,8 @@ function createRootStack(initPage) {
       IotDataItemConfigDemo,
       IotDataGroupDemo,
       IotDataGroupConfigDemo,
+      DeviceInfoViewDemo,
+      DeviceInfoViewConfigDemo,
       CabinetAirConditioner,
       MediumTriggerSelectConfigDemo,
       SegmentedControlsConfigDemo,
@@ -504,6 +518,8 @@ function createRootStack(initPage) {
       PickerDialogDemo,
       DatePickerDialogDemo,
       DatePickerDialogConfigDemo,
+      FunctionalDialogDemo,
+      FunctionalDialogConfigDemo,
       NoticeBarDemo,
       PopMenusDemo,
       PopMenusPositionDemo,

@@ -12,6 +12,7 @@ import getItems, { getAllAndDefaultOptions, delegatePress, useClicked } from './
 import { getModelType } from '../../hooks/useModelType';
 import useSpecPluginInfo from '../../hooks/useSpecPluginInfo';
 import useCanUpgrade from '../../hooks/useCanUpgrade';
+import useDeviceReplaceVisible, { openDeviceReplacePage } from '../../hooks/useDeviceReplace';
 import useFreqCameraInfo from '../../hooks/useFreqCameraInfo';
 import useFreqDeviceInfo from '../../hooks/useFreqDeviceInfo';
 import useUsedOnMiHome, { switchUsedOnMiHome } from '../../hooks/useUsedOnMiHome';
@@ -139,6 +140,29 @@ let getInnerOptions = () => {
       title: I18n.ifttt,
       onPress: () => {
         Service.scene.openIftttAutoPage();
+      },
+    },
+    // 设备替换：是否展示完全由原生 isDeviceReplaceVisible 决定
+    deviceReplace: {
+      exportKey: 'DEVICE_REPLACE',
+      isDefault: true,
+      Component: (params) => {
+        const visible = useDeviceReplaceVisible();
+        if (!visible) {
+          return null;
+        }
+        return (
+          <ListItem
+            key={'deviceReplace'}
+            title={I18n.deviceReplace}
+            onPress={delegatePress(() => {
+              openDeviceReplacePage().catch(() => {});
+            }, params, 'deviceReplace')}
+            useNewType={true}
+            hideArrow={false}
+            showSeparator={false}
+          />
+        );
       },
     },
     firmwareUpgrade: {
@@ -530,14 +554,14 @@ export const initCommonSettingsInnerOptions = () => {
 const AllAndDefaultOptions = getAllAndDefaultOptions(innerOptions);
 export const options = AllAndDefaultOptions.options;
 const defaultOptions = AllAndDefaultOptions.defaultOptions;
-const commonOptions = ['deviceCall', 'deviceService', 'share', 'ifttt', 'firmwareUpgrade', 'help', 'security', 'addToDesktop', 'usedOnMiHome', 'freqDevice', 'freqCamera', 'defaultPlugin', 'pairMode'];
+const commonOptions = ['deviceCall', 'deviceService', 'share', 'ifttt', 'deviceReplace', 'firmwareUpgrade', 'help', 'security', 'addToDesktop', 'usedOnMiHome', 'freqDevice', 'freqCamera', 'defaultPlugin', 'pairMode'];
 const carOptions = ['name', 'productBaike', 'help', 'more', 'pluginVersion', 'legalInfo', 'timezone', 'addToDesktop'];
 export default function CommonSettings(params) {
   const { customOptions } = params;
   const isFromCarRoom = Device.fromRoomIndex === 1 || Device.fromRoomIndex === 2;
   return (
     <Section title={I18n.commonSetting}>
-      {getItems(innerOptions, isFromCarRoom ? carOptions : commonOptions, ['', '', '', '', '', '', '', '', useFreqDeviceInfo() ? I18n.open : I18n.close], params, defaultOptions)}
+      {getItems(innerOptions, isFromCarRoom ? carOptions : commonOptions, ['', '', '', '', '', '', '', '', '', useFreqDeviceInfo() ? I18n.open : I18n.close], params, defaultOptions)}
       {!isFromCarRoom && getItems(innerOptions, customOptions || [], [], params, defaultOptions)}
     </Section>
   );

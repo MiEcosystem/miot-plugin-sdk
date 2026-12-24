@@ -19,6 +19,7 @@ import DynamicColor from 'miot/ui/Style/DynamicColor';
 import { FontPrimary } from 'miot/utils/fonts';
 import { showMemberSet } from '../../hooks/useMemberSetInfo';
 import { showDeviceService } from '../../hooks/useDeviceService';
+import { isDeviceReplaceVisible, openDeviceReplacePage } from '../../hooks/useDeviceReplace';
 import { specPluginNames } from '../../utils/special-plugins';
 import tryTrackCommonSetting from "../../utils/track-sdk";
 import { System } from 'miot';
@@ -260,6 +261,10 @@ const firstOptionsInner = {
    * 设备服务
    */
   DEVICE_SERVICE: 'deviceService',
+  /**
+   * 设备替换，SDK 自动展示（由原生 isDeviceReplaceVisible 决定），开发者无需传入
+   */
+  DEVICE_REPLACE: 'deviceReplace',
 };
 const firstAllOptionsInner = {
   ...firstOptionsInner,
@@ -409,6 +414,7 @@ const firstSharedOptions = {
   [AllOptions.MULTIPLEKEY_SPLIT]: 1,
   [AllOptions.DEVICE_SERVICE]: 0,
   [AllOptions.DEVICE_CALL]: 0,
+  [AllOptions.DEVICE_REPLACE]: 1, // 是否展示由原生判断
 };
 /**
  * 车房间上层设置项
@@ -456,6 +462,7 @@ export const AllOptionsWeight = {
   [AllOptions.LOCATION]: 6,
   [AllOptions.SHARE]: 9,
   [AllOptions.IFTTT]: 18,
+  [AllOptions.DEVICE_REPLACE]: 18.5, // 紧跟智能场景
   [AllOptions.PRODUCT_BAIKE]: 19,
   [AllOptions.FIRMWARE_UPGRADE]: 21,
   [AllOptions.HELP]: 24,
@@ -696,6 +703,10 @@ export default class CommonSetting extends React.Component {
       [AllOptions.IFTTT]: {
         title: strings.ifttt,
         onPress: () => Service.scene.openIftttAutoPage(),
+      },
+      [AllOptions.DEVICE_REPLACE]: {
+        title: strings.deviceReplace,
+        onPress: () => openDeviceReplacePage().catch(() => {}),
       },
       [AllOptions.PRODUCT_BAIKE]: {
         title: strings.productBaike,
@@ -938,6 +949,7 @@ export default class CommonSetting extends React.Component {
       showMemberSetKey: false, // 是否展示「按键设置」,适用于多键开关和继电器设备
       isSingleSwitch: false, // 是否是单键开关，单键开关也要显示「按键设置」。showMemberSetKey和isSingleSwitch要么都为false，说明这不是一个开关设备，要么只会有一个为true，说明这是单键或者多键开关
       showDeviceService: false, // 是否暂展示「设备服务」选项，
+      showDeviceReplace: false, // 是否展示「设备替换」选项，由原生 isDeviceReplaceVisible 决定
       deviceSN: '', // 设备 SN（device-information/serial-no），取不到为 ''，跳转设备服务页时透传给原生
       cloudStorageOn: -1,
       abTestType: 'a', // AB实验分组：'b'=实验组（云存储更多设置），'a'或其他=对照组（云存储服务提醒）
@@ -1184,6 +1196,10 @@ export default class CommonSetting extends React.Component {
           });
         }
       });
+    // 设备替换入口：原生返回 visible 才展示
+    isDeviceReplaceVisible().then((show) => {
+      this.setState({ showDeviceReplace: show });
+    });
     // 获取设备 SN（device-information/serial-no），用于跳转设备服务页时透传给原生
     Service.spec.getSpecByKey(Device.deviceID, { skey: 'device-information', pkey: 'serial-no' })
       .then((res) => {
@@ -1350,7 +1366,7 @@ export default class CommonSetting extends React.Component {
     });
   }
   render() {
-    let { modelType, productBaikeUrl, freqCameraNeedShowRedPoint, showMultipleKey, hasStdPlugin, pluginCategory, showMemberSetKey, isSingleSwitch, showDeviceService, isCariotDevice, isHomeManager, isHighTextContrastEnabled } = this.state;
+    let { modelType, productBaikeUrl, freqCameraNeedShowRedPoint, showMultipleKey, hasStdPlugin, pluginCategory, showMemberSetKey, isSingleSwitch, showDeviceService, showDeviceReplace, isCariotDevice, isHomeManager, isHighTextContrastEnabled } = this.state;
     const { showMemberSet } = this.props.extraOptions;
     let requireKeys1 = [
       AllOptions.FREQ_CAMERA,
@@ -1372,6 +1388,9 @@ export default class CommonSetting extends React.Component {
     }
     if (showDeviceService) {
       requireKeys1.push(AllOptions.DEVICE_SERVICE);
+    }
+    if (showDeviceReplace) {
+      requireKeys1.push(AllOptions.DEVICE_REPLACE);
     }
     if (["light"].includes(modelType) && ["philips.light.flat"].includes(Device.model)) {
       requireKeys1.push(AllOptions.DEVICE_CALL);
@@ -1414,6 +1433,10 @@ export default class CommonSetting extends React.Component {
     // 4. 拼接必选项和可选项
     let keys = [...requireKeys1, ...options, ...requireKeys2, ...(this.props.firstCustomOptions || [])];
     keys = [...new Set(keys)];
+    // 「设备替换」是否展示只看原生 isDeviceReplaceVisible
+    if (!showDeviceReplace) {
+      keys = keys.filter((key) => key !== AllOptions.DEVICE_REPLACE);
+    }
     if (showMemberSet === true && !keys.includes(AllOptions.MEMBER_SET)) {
       keys.push(AllOptions.MEMBER_SET);
     }

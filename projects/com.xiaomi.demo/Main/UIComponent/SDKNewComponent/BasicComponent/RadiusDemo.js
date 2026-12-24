@@ -1,43 +1,35 @@
-'use strict';
+// RadiusDemo previews public HyperOS component and token behavior.
+import React, { useContext } from 'react';
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ConfigContext, Fonts, radiusToken } from 'miot/ui/hyperOSUI';
 
-import React from 'react';
-import { ScrollView, View, Text } from 'react-native';
-import { colorToken, radiusToken } from 'miot/ui/hyperOSUI';
-import { dynamicStyleSheet } from 'miot/ui';
+export const radiusGroup = name => /^radius\d+$/.test(name) ? 'Reference' : 'Semantic';
+export const radiusList = Object.entries(radiusToken).sort(([left, leftValue], [right, rightValue]) =>
+  radiusGroup(left).localeCompare(radiusGroup(right)) || leftValue - rightValue || left.localeCompare(right));
 
-const RADIUS_LIST = Object.entries(radiusToken).sort((a, b) => a[0].localeCompare(b[0]));
+const RadiusDemo = () => {
+  const { colorToken } = useContext(ConfigContext);
+  return (
+    <ScrollView style={{ backgroundColor: colorToken.surfacePageLow }} contentContainerStyle={styles.content}>
+      <Text style={[styles.heading, { color: colorToken.contentPrimaryNormal }]}>{'圆角 ' + radiusList.length + ' · 不区分深浅色'}</Text>
+      {radiusList.map(([name, value]) => (
+        <View key={name} style={styles.row}>
+          <Text selectable style={[styles.name, { color: colorToken.contentPrimaryNormal }]}>{name}</Text>
+          <Text style={[styles.value, { color: colorToken.contentSecondaryNormal }]}>{radiusGroup(name) + ' · ' + value}</Text>
+          <View style={[styles.sample, { borderRadius: value, backgroundColor: colorToken.fillSecondary }]} />
+        </View>
+      ))}
+    </ScrollView>
+  );
+};
 
-const RadiusDemo = () => (
-  <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-    {RADIUS_LIST.map(([name, value]) => (
-      <View key={name} style={[styles.card, { borderRadius: value }]}>
-        <Text style={styles.tokenName}>{name}</Text>
-      </View>
-    ))}
-  </ScrollView>
-);
-
-const styles = dynamicStyleSheet({
-  container: {
-    flex: 1,
-    backgroundColor: colorToken.surfacePageLow,
-  },
-  scrollContent: {
-    padding: 12,
-    paddingBottom: 28,
-  },
-  card: {
-    height: 80,
-    backgroundColor: '#898989',
-    marginBottom: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  tokenName: {
-    fontSize: 16,
-    color: '#FFFFFF',
-    textAlign: 'center',
-  },
+const styles = StyleSheet.create({
+  content: { padding: 16, paddingBottom: 32 },
+  heading: { ...Fonts.fontSystem14Medium, marginBottom: 12 },
+  row: { marginBottom: 16 },
+  name: { ...Fonts.fontSystem14Medium },
+  value: { ...Fonts.fontSystem12Regular, marginTop: 4, marginBottom: 8 },
+  sample: { height: 64 },
 });
 
 export default RadiusDemo;

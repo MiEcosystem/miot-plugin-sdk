@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { MessageDialog, BlockButton, colorToken } from 'miot/ui/hyperOSUI';
+import { MessageDialog, BlockButton, colorToken, hyperOSDialog } from 'miot/ui/hyperOSUI';
 import TestComponent from '../testComponent';
 import { dynamicStyleSheet } from 'miot/ui';
 
@@ -62,6 +62,18 @@ const MessageDialogDemo = () => {
       />
       <View style={styles.buttonWrapper}>
         <BlockButton title="显示弹窗" type="primary" onPress={() => setVisible(true)} />
+        <View style={styles.buttonGap} />
+        <BlockButton
+          title="函数式显示"
+          type="normal"
+          onPress={() =>
+            hyperOSDialog.showMessage({
+              title: dialogProps.title || '消息弹窗',
+              contentText: dialogProps.contentText || '正文，单行时居中对齐。',
+              buttons: dialogProps.buttons || defaultButtons,
+            })
+          }
+        />
       </View>
     </View>
   );
@@ -75,6 +87,9 @@ const styles = dynamicStyleSheet({
   buttonWrapper: {
     paddingHorizontal: 24,
     paddingVertical: 24,
+  },
+  buttonGap: {
+    height: 12,
   },
 });
 

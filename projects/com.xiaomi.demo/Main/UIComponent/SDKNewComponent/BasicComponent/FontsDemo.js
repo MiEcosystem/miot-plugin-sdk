@@ -37,7 +37,7 @@ const NUMERIC_FONTS = [
 ];
 
 const NUMERIC_BASE_FONTS = [
-  'fontNumberMedium', 'fontNumberDemibold',
+  'fontNumberRegular', 'fontNumberMedium', 'fontNumberDemibold',
 ];
 
 const FontItem = ({ name, sample = `中文示例 ${ name.replace('fontSystem', '').replace('fontNumber', '') }` }) => (
