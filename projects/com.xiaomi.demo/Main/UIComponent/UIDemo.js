@@ -9,7 +9,7 @@ import {
   StyleSheet,
   Text,
   TouchableHighlight,
-  View
+  View,
 } from "react-native";
 import Logger from "../Logger";
 
@@ -18,10 +18,14 @@ export default class UIDemo extends React.Component {
     super(props);
     Logger.trace(this);
     let ds = new ListView.DataSource({
-      rowHasChanged: (r1, r2) => r1 !== r2
+      rowHasChanged: (r1, r2) => r1 !== r2,
     });
     this.state = {
       dataSource: ds.cloneWithRows([
+        { name: "标插SDK组件库", router: "SdkComponentDemo" },
+        { name: '支持的字体列表', router: 'SupportedFont' },
+        { name: '下载字体列表', router: 'DownloadFontDemo' },
+        { name: '设置项改版-2022/03/21', router: 'Settings2022' },
         { name: "导航栏 TitleBar Demo", router: "TitleBarDemo" },
         { name: "新版导航栏 NavigationBar Demo", router: "NavigationBarDemo" },
         { name: "卡片 CardDemo", router: "CardDemoEntry" },
@@ -35,6 +39,7 @@ export default class UIDemo extends React.Component {
         { name: "时间选择器", router: "MHDatePickerDemo" },
         { name: "空白页面示例", router: "BlankPageEntry" },
         { name: "颜色选择", router: "ColorPicker" },
+        { name: "拦截返回事件(Android Only)", router: "BackHandlerDemo" },
         { name: "第三方 toast 组件使用示例", router: "ToastExample" },
         { name: "ScrollView 吸附效果 demo", router: "Parallax" },
         { name: "Host.ui 原生导航", router: "NavigateUIDemo" },
@@ -57,7 +62,7 @@ export default class UIDemo extends React.Component {
               confirm={"确认"}
               visible={true}
             />
-          )
+          ),
         },
         {
           name: "样式选择器",
@@ -71,25 +76,27 @@ export default class UIDemo extends React.Component {
               confirm={"确认"}
               visible={true}
             />
-          )
+          ),
         },
         { name: "ImageCapInsetDemo", router: "ImageCapInsetDemo" },
         { name: "ImageButtonDemo", router: "ImageButtonDemo" },
         { name: "NumberSpinnerDemo", router: "NumberSpinnerDemo" },
         { name: "StringSpinnerDemo", router: "StringSpinnerDemo" },
         { name: "ColorPickerDemo", router: "ColorPickerDemo" },
+        { name: "ColorSelectorDemo", router: "ColorSelectorDemo" },
         {
           name: "MiotAndroidScrollViewDemo(仅Android)",
-          router: "MiotAndroidScrollViewDemo"
+          router: "MiotAndroidScrollViewDemo",
         },
         { name: "绝对定位点击测试", router: "AbsoluteTouch" },
         { name: "输入法软键盘适配测试", router: "SoftKeyboardAdapterTestDemo" },
+        { name: "Input 键盘保持验证", router: "InputKeyboardDemo" },
         { name: "创建窗帘组", router: "CurtainGroupPage" },
-        { name: "RobotMapDemo", router: "RobotMapDemo" }
+        { name: "RobotMapDemo", router: "RobotMapDemo" },
         // { name: "SparkLines", router: "SparkLines" },
         // { name: "Tabs", router: "Tabs" },
-        // { name: "YMDDatePicker", router: "YMDDatePicker" }
-      ])
+        { name: "YMDDatePickerDemo", router: "YMDDatePickerDemo" },
+      ]),
     };
   }
 
@@ -132,7 +139,7 @@ export default class UIDemo extends React.Component {
     console.log(`row${ router }clicked!`);
     this.props.navigation.navigate(router, {
       title: name,
-      messageDialog: messageDialog
+      messageDialog: messageDialog,
     });
     Logger.trace(this, this._pressRow, { page: router, name: name });
   }
@@ -148,7 +155,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#ffffff",
     marginBottom: 0,
-    marginTop: 0
+    marginTop: 0,
   },
 
   rowContainer: {
@@ -158,25 +165,25 @@ const styles = StyleSheet.create({
     paddingLeft: 23,
     paddingRight: 23,
     alignItems: "center",
-    flex: 1
+    flex: 1,
   },
   list: {
-    alignSelf: "stretch"
+    alignSelf: "stretch",
   },
 
   title: {
     fontSize: 15,
     color: "#333333",
     alignItems: "center",
-    flex: 1
+    flex: 1,
   },
   subArrow: {
     width: 7,
-    height: 14
+    height: 14,
   },
   separator: {
     height: 1 / PixelRatio.get(),
     backgroundColor: "#e5e5e5",
-    marginLeft: 20
-  }
+    marginLeft: 20,
+  },
 });
