@@ -30,6 +30,7 @@
 import Device from "../device/BasicDevice";
 import { report } from "../decorator/ReportDecorator";
 import { PermissionsAndroid } from "react-native";
+import Permission from "../service/permission";
 import { processColor } from "react-native";
 /**
  * 文件事件名集合
@@ -52,7 +53,7 @@ export const FileEvent = {
    * @param uploadBytes 已上传文件大小
    */
   fileUploadProgress: {
-  }
+  },
 };
 /**
  * 文件管理
@@ -503,6 +504,93 @@ class IFile {
      return Promise.resolve(null);
   }
   /**
+   * @since 10083
+   * 注册字体
+   * Android:
+   * 注意！！！对于Android而言，必须保证fontFamily在还未被使用之前注册进来，否者即使注册了也会无效
+   * 建议一进插件就注册，如果非要延时注册的话，请确保触发这个方法逻辑之前，插件从未尝试使用该fontFamily渲染过任何文字
+   * 说明：
+   * 在Android的RN中，字体是有缓存机制的，当一个插件需要使用的某个fontFamily首次被加载时，它会被存在一个Map中
+   * key为fontFamily，value为它的字体对象
+   * 这样在下次还要用到此字体时可以避免重复去磁盘中读取字体文件
+   * 但是如果第一次使用这个字体时RN找不到这个字体，它就会使用系统默认的字体，同时也会把这个kv存入缓存，并且不会更新。
+   * 而这个方法就是要在RN第一次去加载这个字体之前给它权限允许它去加载，否者当RN无权限加载时，它会使用系统默认字体，后续因为缓存已经生效，导致再调用这个方法也不会有任何效果了
+   * (注意这个方法只是给予权限去加载，到了真正要渲染字体的时候第一步会判断有没有权限，第二步就会去字体文件夹下读字体文件，而如果字体文件不存在的话，也会加载失败，那么也会使用默认字体，
+   * 所以这个方法必须保证fontFamily在还未被使用之前注册进来)
+   *
+   * iOS:
+   * iOS是可以做到使用时注册的，而且iOS要求字体文件必须存在才能注册成功（Android没这要求，因为对于Android而言它只是给予权限的一个操作），所以在使用此方法时要判断系统类型。
+   * @example
+   * 请查看com.xiaomi.demo里的DownloadFontDemo.js文件
+   * @param param
+   * @param {string}param.fontFamily <Text>组件用到的fontFamily
+   * 注册成功时
+   * iOS返回
+   * {code:0, data:{fontFamily:xxxx}} // iOS上应该在<Text>组件中传入这里面的fontFamily
+   * 失败时：{"code":xxx, "message":"xxx" }
+   * Android没有返回值
+   */
+  registerFontEnable(param) {
+  }
+  /**
+   * @since 10083
+   * 下载字体文件，下载过来的字体可以通过{@link Host.file.registerFontEnable}注册
+   * 然后插件可以使用该字体，下载进度可以通过监听FileEvent.fileDownloadProgress事件实现
+   * @param param
+   * @param {string}param.url 下载链接，文件下载完成后才会回调，只支持下载单个文件
+   * @param {string}param.fileName 字体文件名称，名字必须规范!!!
+   * 1：必须以fontFamily命名
+   * 2：后缀必须为.otf或者.ttf
+   * 如：MiSansW-Light.otf
+   * @param {string}param.taskID 任务ID，可选项，可用于cancelDownloadFile取消下载任务
+   * @returns {Promise<Object>}
+   * 返回的数据和downloadFile方法的返回值一致
+   */
+  @report
+  downloadFontFile(param) {
+     return Promise.resolve(null);
+  }
+  /**
+   * @since 10083
+   * 读取已下载了的字体列表
+   * @param param 预留参数
+   * @returns {Promise<Object>}
+   * 成功返回
+   *     [
+   *       {
+   *         name:xxx,
+   *         size:xxx,
+   *         modifyTime:xxxx
+   *       }
+   *     ]
+   * 失败时返回
+   * {
+   *   code:-1,
+   *   message:xxxx
+   * }
+   */
+  @report
+  readFontFileList(param = undefined) {
+     return Promise.resolve(null);
+  }
+  /**
+   * @since 10083
+   * 删除下载了的字体文件
+   * @param param
+   * @param {string} param.fileName 字体文件名，跟下载时传入的名字一样
+   * @returns {Promise<Object>}
+   * 成功时返回:
+   * "delete complete"
+   * 失败时返回：{
+   *   code:-1,
+   *   message:xxxx
+   * }
+   */
+  @report
+  deleteFontFile(param) {
+     return Promise.resolve(null);
+  }
+  /**
    * 取消指定的下载任务
    * @param {string} taskID - since 10038 下载任务的唯一ID， 与 downloadFile 传入的 taskID 一致
    * @returns {Promise}
@@ -624,12 +712,60 @@ class IFile {
      return Promise.resolve(false)
   }
   /**
+   * 生成水印图片
+   * @since 10110
+   * @param {string} dirName 图片所在相册路径
+   * @param {string} saveFilePath 存储位置filePath filePath必须是带 Host.file.storageBasePath前缀的path，native端会校验这个路径合法性。 
+   * @param {json} watermarkParams 水印参数信息
+   * {
+   *  "deviceID": "1170922735", //设备id
+   *  "deviceName": "小米摄像机4", //设备名称
+   *  "hasWatermark": false, //图片是否有水印
+   *  "watermarkInfo": "23mm f/1.6 1/100s ISO 64", //水印文案
+   *  "watermarkTemplate": 1, //水印模板，默认为1,1带icon的模块，2为不带Icon的模块
+   *  "extraInfo": { //水印额外信息，json，内部参数可自定义
+   *     "fnum": 18,
+   *     "iso": 500, 
+   *     "shutter": 4,
+   *  }
+   * }
+   * 成功时：返回true
+   * 失败时：
+   *  {"code":-401, "message":"access to photo library denied" }
+   *  {"code":-1, "message":"did cannot be empty" }
+   *  {"code":-2, "message":"did cannot be empty" }
+   *  {"code":-3, "message":"path is ilegal or file not exist" }
+   *  {"code":-5, "message":"filepath cannot convert to a image, please check" }
+   *  {"code":-100, "message":"failed to save image" }
+   *  {"code":-101, "message":"failed to create album" }
+   *  {"code":-102, "message":"Invalid URL format" }
+   * @returns {Promise}
+   */
+  @report
+  generateImageWithWatermarkParams(dirName, saveFilePath, watermarkParams) {
+     return Promise.resolve(false)
+  }
+  /**
    * 保存指定图片文件到以did命名的相册中
    * 该方法会在系统相册中创建一个以did[-customDirName]命名的相册（如果不存在），并将图片保存在其中
    * @since 10037
    * @param {string} fileName 图片在沙盒中的文件名
    * @param {string} customDirName 自定义相册名称，默认为null，since 10042
-   * @returns {Promiste}
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id， since 10082
+   * @param {json} watermarkParams 水印信息，默认为null， since 10110
+   * {
+   *  "deviceID": "1170922735", //设备id
+   *  "deviceName": "小米摄像机4", //设备名称
+   *  "hasWatermark": false, //图片是否有水印
+   *  "watermarkInfo": "23mm f/1.6 1/100s ISO 64", //水印文案
+   *  "watermarkTemplate": 1, //水印模板，默认为1,1带icon的模块，2为不带Icon的模块
+   *  "extraInfo": { //水印额外信息，json，内部参数可自定义
+   *     "fnum": 18,
+   *     "iso": 500, 
+   *     "shutter": 4,
+   *  }
+   * }
+   * @returns {Promise}
    * 成功时：返回true
    * 失败时：
    *  {"code":-401, "message":"access to photo library denied" }
@@ -642,7 +778,30 @@ class IFile {
    * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
    */
   @report
-  saveImageToPhotosDidAlbum(fileName, customDirName = null) {
+  saveImageToPhotosDidAlbum(fileName, customDirName = null, deviceID = undefined, watermarkParams = null) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 保存指定图片文件到以did命名的相册中，返回系统相册中的路径
+   * 该方法会在系统相册中创建一个以did[-customDirName]命名的相册（如果不存在），并将图片保存在其中
+   * @since 10096
+   * @param {string} fileName 图片在沙盒中的文件名
+   * @param {string} customDirName 自定义相册名称，默认为null，since 10042
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id， since 10082
+   * @returns {Promise}
+   * 成功时：返回true
+   * 失败时：
+   *  {"code":-401, "message":"access to photo library denied" }
+   *  {"code":-1, "message":"did cannot be empty" }
+   *  {"code":-2, "message":"did cannot be empty" }
+   *  {"code":-3, "message":"path is ilegal or file not exist" }
+   *  {"code":-5, "message":"filepath cannot convert to a image, please check" }
+   *  {"code":-100, "message":"failed to save image" }
+   *  {"code":-101, "message":"failed to create album" }
+   * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+   */
+  @report
+  saveImageToPhotosDidAlbumV2(fileName, customDirName = null, deviceID = undefined) {
      return Promise.resolve(false)
   }
   /**
@@ -651,6 +810,7 @@ class IFile {
    * @since 10037
    * @param {string} fileName
    * @param {string} customDirName 自定义相册名称，默认为null, since 10042
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id， since 10082
    * @returns {Promise}
    * 成功时：返回true
    * 失败时：
@@ -665,7 +825,270 @@ class IFile {
    * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
    */
   @report
-  saveVideoToPhotosDidAlbum(fileName, customDirName = null) {
+  saveVideoToPhotosDidAlbum(fileName, customDirName = null, deviceID = undefined) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 保存指定照片文件到以did命名的相册中，返回系统相册中的路径
+   * 该方法会在系统相册中创建一个以did命名的相册（如果不存在），并将视频保存在其中
+   * @since 10096
+   * @param {string} fileName
+   * @param {string} customDirName 自定义相册名称，默认为null, since 10042
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id， since 10082
+   * @returns {Promise}
+   * 成功时：返回true
+   * 失败时：
+   *  {"code":-401, "message":"access to photo library denied" }
+   *  {"code":-1, "message":"did cannot be empty" }
+   *  {"code":-2, "message":"did cannot be empty" }
+   *  {"code":-3, "message":"path is ilegal or file not exist" }
+   *  {"code":-4, "message":"filepath cannot seek to be video file" }
+   *  {"code":-6, "message":"file cannot save to album as a video" }
+   *  {"code":-100, "message":"failed to save video" }
+   *  {"code":-101, "message":"failed to create album" }
+   * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+   */
+  @report
+  saveVideoToPhotosDidAlbumV2(fileName, customDirName = null, deviceID = undefined) {
+     return Promise.resolve(false)
+  }
+    /**
+   * 拼接视频文件
+   * @since 10095
+   * @param {string} firstVideoPath
+   * @param {string} secondVideoPath
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"merge success", "fileName": "mergeVideo-11111.mp4" }
+   * 失败时：code < 0
+   *  {"code":xx, "message":"merge failure" }
+   * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+   * ios 端建议使用 mergeVideosUseHarewareAccelerate。兼容不同尺寸视频合并
+   */
+    @report
+  mergeVideos(firstVideoPath, secondVideoPath, deviceID = undefined) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 拼接视频文件，iOS only
+   * @since 10108
+   * @param {string} firstVideoPath
+   * @param {string} secondVideoPath
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"merge success", "fileName": "mergeVideo-11111.mp4" }
+   * 失败时：code < 0
+   *  {"code":xx, "message":"merge failure" }
+   * @remarks
+   * 使用硬件合并视频 逐步替代mergeVideos:videoFilePath:did:callback:在视频宽高比不一致时
+   * 竖直合并：合并视频宽度取决于较宽的视频，较窄的原视频等比拉伸
+   * 水平合并：合并视频高度取决于较高的视频，较短的原视频等比拉伸
+   */
+    @report
+    mergeVideosUseHarewareAccelerate(firstPath, secondPath, deviceID = undefined) {
+      if (!isIOS) {
+        return Promise.reject({ "code": -1, "message": "mergeVideosUseHarewareAccelerate is only support ios" });
+      }
+       return Promise.resolve(false)
+    }
+    /**
+      * 拼接视频文件(支持拼接格式dir：1:上下，2:左右、黑边space)
+      * @since 10111 iOS only
+      * @param {string} firstVideoPath
+      * @param {string} secondVideoPath
+      * @param {object} params direction: {1:上下，2:左右}
+      * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+      * @param {string} callbackEvent 拼接进度回调事件名
+      * @returns {Promise}
+      * 成功时：
+      *   {"code": 0, "message":"merge success", "fileName": "mergeVideo-11111.mp4" }
+      * 失败时：code < 0
+      *  {"code":xx, "message":"merge failure" }
+      * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+      */
+    @report
+    mergeVideosUseHarewareAccelerateV2(firstPath, secondPath, params = {}, deviceID = undefined, callbackEvent) {
+       return Promise.resolve(false)
+    }
+    /**
+     * 拼接视频文件：iOS only
+     * @since 10108 【原生待验证】
+     * 使用硬件合并视频 逐步替代mergeVideos:videoFilePath:did:callback:
+     * 
+     * @param {string} firstVideoPath
+     * @param {string} secondVideoPath
+     * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+     * @returns {Promise}
+     * 成功时：
+     *   {"code": 0, "message":"merge success", "fileName": "mergeVideo-11111.mp4" }
+     * 失败时：code < 0
+     *  {"code":xx, "message":"merge failure" }
+     * @remarks
+     * 使用ffmpeg合并视频
+     * 在视频宽高比不一致时
+     * 竖直合并：合并视频宽度取决于较宽的视频，较窄的原视频等比拉伸
+     * 水平合并：合并视频高度取决于较高的视频，较短的原视频等比拉伸
+    */
+    @report
+    mergeVideosWithFFmpeg(firstPath, secondPath, deviceID = undefined) {
+      if (!isIOS) {
+        return Promise.reject({ "code": -1, "message": "mergeVideosWithFFmpeg is only support ios" });
+      }
+      return new Promise((resolve, reject) => {
+        let did = deviceID || Device.deviceID;
+        if (did == null || did == '') {
+          reject({ "code": -1, "message": "did cannot be empty" });
+          return;
+        }
+         return Promise.resolve(false)
+    }
+   
+    /**
+   * 拼接图片文件
+   * @since 10095
+   * @param {string} firstImagePath
+   * @param {string} secondImagePath
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"merge success", "fileName": "mergeImage-11111.png" }
+   * 失败时：code < 0
+   *  {"code":xx, "message":"merge failure" }
+   * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+   */
+      @report
+    mergeImages(firstImagePath, secondImagePath, deviceID = undefined) {
+       return Promise.resolve(false)
+    }
+  /**
+   * 拼接视频文件(支持拼接格式dir：1:上下，2:左右、黑边space)
+   * @since 10102
+   * @param {string} firstVideoPath
+   * @param {string} secondVideoPath
+   * @param {object} params direction: {1:上下，2:左右}
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+   * @param {string} callbackEvent 拼接进度回调事件名
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"merge success", "fileName": "mergeVideo-11111.mp4" }
+   * 失败时：code < 0
+   *  {"code":xx, "message":"merge failure" }
+   * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+   */
+  @report
+      mergeVideosV2(firstVideoPath, secondVideoPath, params = {}, deviceID = undefined, callbackEvent) {
+         return Promise.resolve(false)
+      }
+  /**
+   * 时间拼接 Preroll 预录视频与 Normal 正式视频（Preroll 在前、Normal 在后），输出一段连续可播放的 MP4。
+   * 双摄场景下画面上下拼接：阶段一为主摄 preroll 与副摄填位图，阶段二为主摄与副摄正式视频；
+   * 副摄填位图由副摄正式视频首帧经模糊并叠加蒙层生成。
+   * 区别于 mergeVideosV2 的空间拼接（画面并排），本接口为时间拼接（时间轴首尾相接）。
+   * 本接口仅支持串行调用。调用方应等待前一个拼接任务结束后再发起新任务，
+   * 不支持同时执行多个 Preroll 拼接任务。
+   * @since 10122（11.12）
+   * @param {string} prerollFileName 主摄预录视频文件名（沙盒目录下的文件名，非完整路径）
+   * @param {string} normalFileName 主摄正式视频文件名（沙盒目录下的文件名，非完整路径），最终音频取自该视频
+   * @param {string} normalSubFileName 副摄正式视频文件名，音频不输出；其首帧用于生成副摄填位图
+   * @param {string} mengCengFileName 蒙层图片文件名，按目标尺寸等比覆盖并居中裁剪
+   * @param {string} outputFileName 输出文件名（由插件决定并传入，原生以此作为拼接成品的文件名；插件即使中途关闭，也可凭此名定位成品）
+   * @param {string} deviceID 指定的 deviceID，不传默认使用本设备 id
+   * @param {number} fpsNum 正式视频帧率分子（如 1428）
+   * @param {number} fpsDen 正式视频帧率分母（如 100，即 14.28fps）
+   * @param {string} taskId 业务侧任务标识，由插件生成并透传；当前版本不用于定位或取消原生拼接任务
+   * @param {object} params 预埋扩展参数，当前版本暂不使用
+   * @param {string} callbackEvent 拼接进度回调事件名；不传/为空则不回调进度
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"concat success", "data": "concatVideo-11111.mp4" }
+   * 失败时：code < 0
+   *  {"code":xx, "message":"concat failure" }
+   */
+  @report
+  concatPrerollAndNormalMedia(prerollFileName, normalFileName, normalSubFileName, mengCengFileName, outputFileName, deviceID = undefined, fpsNum, fpsDen, taskId, params = {}, callbackEvent) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 取消当前正在执行的 Preroll 时间拼接任务。
+   * Preroll 拼接任务全局串行，同一时间最多只有一个任务正在执行。
+   * 本接口取消当前正在执行的任务，不按 deviceID 或 taskId 查找指定任务。
+   * deviceID 和 taskId 为兼容现有调用保留，其中 taskId 不能为空。
+   * 当前没有任务正在执行时，本接口仍返回成功。
+   * 取消生效后，原 concatPrerollAndNormalMedia Promise 将以失败结束。
+   * @since 10122（11.12）
+   * @param {string} deviceID 设备 id；不传或传空时默认使用当前设备 id
+   * @param {string} taskId 业务侧任务标识，不能为空；当前版本不用于定位取消任务
+   * @param {object} params 预埋扩展参数，当前版本暂不使用
+   * @returns {Promise}
+   * 成功时：resolve({"code": 0, "message": "..."})
+   * 参数错误时：reject({"code": -1, "message": "..."})
+   * message 仅供日志展示，插件请勿依赖其具体内容进行业务判断。
+   */
+  @report
+  cancelConcatPrerollAndNormalMedia(deviceID = undefined, taskId, params = {}) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 双视频上下拼接，适用于无 preroll 的场景（主副摄正式视频直接拼接、直播录制结束后拼接等）。
+   * 区别于 mergeVideos：本接口支持进度事件，且输出路径由插件传入。
+   * 两路视频按较短时长输出，音频取第一路并按同一时长截取。
+   * 当前版本不支持中途取消。插件退出或不再关注任务后，原生仍会继续执行拼接并写入输出文件。
+   * @since 10122（11.12）
+   * @param {string} inputFilePath1 第一路视频路径，作为上方画面与最终音频来源
+   * @param {string} inputFilePath2 第二路视频路径，作为下方画面，其音频不输出
+   * @param {string} outputPath 输出视频路径，由插件决定并传入
+   * @param {string} deviceID 指定的 deviceID，不传默认使用本设备 id
+   * @param {string} taskId 业务侧任务标识，由插件生成并透传；当前版本不用于取消原生拼接任务
+   * @param {object} params 预埋扩展参数，当前版本暂不使用
+   * @param {string} callbackEvent 拼接进度回调事件名；不传/为空则不回调进度
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"merge success" }，成品即传入的 outputPath
+   * 失败时：code < 0
+   *  {"code":xx, "message":"merge failure" }
+   */
+  @report
+  mergeVideosV3(inputFilePath1, inputFilePath2, outputPath, deviceID = undefined, taskId, params = {}, callbackEvent) {
+     return Promise.resolve(false)
+  }
+  /**
+   * mergeVideosV3 的兼容占位接口，当前版本不执行实际取消。
+   * 调用后本接口立即返回成功，但原拼接任务仍会继续执行：
+   * - callbackEvent 非空且原任务仍在执行时，进度事件仍可能继续发送；
+   * - mergeVideosV3 Promise 最终仍会返回成功或失败结果；
+   * - 输出文件仍会继续写入。
+   * 插件将该任务视为已取消后，应在业务侧忽略后续进度事件和 Promise 结果。
+   * 在原任务结束前，不应使用相同的 outputPath 发起新拼接。
+   * @since 10122（11.12）
+   * @param {string} deviceID 设备 id；不传或传空时默认使用当前设备 id，当前版本不用于取消任务
+   * @param {string} taskId 业务侧任务标识，当前版本不用于取消任务
+   * @param {object} params 预埋扩展参数，当前版本暂不使用
+   * @returns {Promise}
+   * 调用后直接 resolve({"code": 0, "message": "..."})
+   * message 仅供日志展示，插件请勿依赖其具体内容进行业务判断。
+   */
+  @report
+  cancelMergeVideosV3(deviceID = undefined, taskId, params = {}) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 拼接图片文件(支持拼接格式dir：1:上下，2:左右、黑边space)
+   * @since 10102
+   * @param {string} firstImagePath
+   * @param {string} secondImagePath
+   * @param {object} params directtion 1:上下，2:左右 {dir=1, space=2}
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id
+   * @returns {Promise}
+   * 成功时：
+   *   {"code": 0, "message":"merge success", "fileName": "mergeImage-11111.png" }
+   * 失败时：code < 0
+   *  {"code":xx, "message":"merge failure" }
+   * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
+   */
+  @report
+  mergeImagesV2(firstImagePath, secondImagePath, params = {}, deviceID = undefined) {
      return Promise.resolve(false)
   }
   /**
@@ -673,6 +1096,7 @@ class IFile {
    * @since 10037
    * @param {string} url
    * @param {string} customDirName 自定义相册名称，默认为null, since 10042
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id， since 10082
    * @returns {Promise}
    * 成功时：返回true
    * 失败时：
@@ -683,7 +1107,32 @@ class IFile {
    * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
    */
   @report
-  fetchLocalVideoFilePathFromDidAlbumByUrl(url, customDirName = null) {
+  fetchLocalVideoFilePathFromDidAlbumByUrl(url, customDirName = null, deviceID = undefined) {
+     return Promise.resolve(false)
+  }
+  /**
+   * 通过图片相册URL获取图片是否有水印
+   * 如果不存在该相册，返回空数组
+   * @since 10110
+   * @param {string} url 相册url, 通过getAllSourceFromPhotosDidAlbum这类相册资源方法获取
+   * @returns {Promise}
+   * 成功则返回水印信息，有水印信息如下，可能为空
+   * {
+   *  "deviceID": "1170922735", //设备id
+   *  "deviceName": "小米摄像机4", //设备名称
+   *  "hasWatermark": false, //图片是否有水印
+   *  "watermarkInfo": "23mm f/1.6 1/100s ISO 64", //水印文案
+   *  "watermarkTemplate": 1, //水印模板，默认为1,1带icon的模块，2为不带Icon的模块
+   *  "extraInfo": { //水印额外信息，json，内部参数可自定义
+   *     "fnum": 18,
+   *     "iso": 500, 
+   *     "shutter": 4,
+   *  }
+   * }
+   * @example
+   */
+  @report
+  getWatermarkInfoFromAssetWithUrl(url) {
      return Promise.resolve(false)
   }
   /**
@@ -691,6 +1140,7 @@ class IFile {
    * 如果不存在该相册，返回空数组
    * @since 10037
    * @param {string} customDirName 自定义相册名称，默认为null, since 10042
+   * @param {string} deviceID 指定的deviceID，不传默认使用本设备id， since 10081
    * @returns {Promise}
    * 成功时：{"code":0, "data":[] }
    *      返回图片和视频信息
@@ -713,7 +1163,7 @@ class IFile {
    * @example 参考com.xiaomi.demo Host-->PhotoDemo.js
    */
   @report
-  getAllSourceFromPhotosDidAlbum(customDirName = null) {
+  getAllSourceFromPhotosDidAlbum(customDirName = null, deviceID = undefined) {
      return Promise.resolve(false)
   }
   /**
@@ -777,6 +1227,36 @@ class IFile {
    */
   @report
   longScreenShot(viewRef, imageName) {
+     return Promise.resolve(null);
+  }
+  /**
+   * 将任意 View 离屏渲染成 PNG（普通 View 也支持，保留透明通道）。
+   * 用离屏渲染而非屏幕抓取，解决 longScreenShot 对非 ScrollView 的 View 返回失败的问题。
+   * @param {number} viewRef - view 的引用（findNodeHandle 获取），目标 View 需设置 collapsable={false}
+   * @param {string} outputFileName - 输出文件名，由插件决定，PNG 格式，无 .png 后缀（不区分大小写）会自动补齐；存入当前设备（did）对应的插件存储目录，同名覆盖
+   * @param {string} deviceID - 指定的 deviceID，不传默认使用本设备 id（取 Device.deviceID）；当前仅参与 did 校验，输出目录按原生当前插件设备隔离
+   * @param {object} params - 预埋扩展参数，当前版本暂不使用，传 {} 即可
+   * @returns {Promise<string>}
+   * 成功时：返回图片的绝对路径
+   * 失败时：{"code":xxx, "message":"xxx" }
+   *   -1 参数非法：viewRef 不是正整数（含 null / undefined），或 outputFileName 为空，或 did 为空（未传 deviceID 且 Device.deviceID 也为空）
+   *   -2 按 viewRef 找不到 View（viewRef 有值但未命中，目标 View 需设置 collapsable={false}）
+   *   -3 View 尺寸为 0（未布局）
+   *   -4 View 尺寸超过上限（约一屏，600 万像素）或内存不足
+   *   -5 保存路径不合法
+   *   -6 渲染失败（位图分配失败）
+   *   -7 PNG 编码失败
+   *   -8 写文件失败
+   * @since 10122（11.12）
+   * @example
+   * const findNodeHandle = require('findNodeHandle');
+   * const viewRef = findNodeHandle(this.refs.myView);
+   * Host.file.convertViewToImage(viewRef, 'myView.png', Device.deviceID, {}).then(imagePath => {
+   *     console.log(imagePath);
+   * });
+   */
+  @report
+  convertViewToImage(viewRef, outputFileName, deviceID = undefined, params = {}) {
      return Promise.resolve(null);
   }
   /**
@@ -1123,6 +1603,20 @@ class IFile {
    */
   @report
   readFileInfo(fileName, type) {
+     return Promise.resolve(null);
+  }
+  /**
+   * 生成二维码并保存到插件路径
+   * @since 10103
+   * @param {object} params 
+   * @param {string} params.qrStr: 二维码数据
+   * @param {int} params.size: 二维码宽度 int 只穿宽度就行 二维码默认正方形
+   * @returns {Promise}
+   * 成功时: {code:0, data: "xxxxx"} 绝对路径filePath
+   * 失败时：{"code":xxx, "message":"xxx" }
+   */
+  @report
+  generateQRCodeAndSave(params) {
      return Promise.resolve(null);
   }
 }
