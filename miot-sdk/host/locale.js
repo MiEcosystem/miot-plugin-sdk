@@ -17,7 +17,10 @@
 import { report } from "../decorator/ReportDecorator";
 import Permission from '../service/permission';
 import Device from "../device/BasicDevice";
-import { System } from "../index";
+import Location from "../system/location";
+import AndroidModules from "../native/android";
+import IosModules from "../native/ios";
+const modules = isAndroid ? AndroidModules : IosModules;
 /**
  * 本地化
  * @interface
@@ -29,10 +32,6 @@ class ILocale {
    * @type {string}
    */
   get language() {
-    let language = native.language;
-    if (language === 'ar' || language === 'he') {
-      language = 'en';
-    }
     return language;
   }
   /**
@@ -149,6 +148,46 @@ class ILocale {
    */
   @report
   getAddressByCoordinate(params) {
+  }
+  /**
+   * 通过谷歌地图 placeId 获取经纬度
+   * @since 10122（米家 11.12）
+   *
+   * @param {object} param
+   * @param {string} param.placeId 必传。谷歌地图地点 ID
+   * @param {string} param.apiKey 必传。谷歌地图 apiKey
+   *
+   * @returns {Promise<object>} 结果通过 resolve 返回，成功和失败都 resolve，用 error 字段区分：
+   * - latitude {number} 纬度
+   * - longitude {number} 经度
+   * - error {object} 出错时返回，正常时没有该字段
+   *   - code {number} 错误码。-1：apiKey 为空；-2：其他错误（placeId 为空或无效、网络失败、谷歌服务返回错误等）
+   *   - message {string} 错误说明
+   *
+   * 成功示例：
+   * {
+   *   "latitude": 35.6585805,
+   *   "longitude": 139.7454329
+   * }
+   *
+   * 失败示例：
+   * {
+   *   "error": { "code": -1, "message": "apiKey is required" }
+   * }
+   *
+   * @example
+   * import { Host } from 'miot';
+   *
+   * Host.locale.getLocationByPlaceId({ placeId: 'ChIJ...', apiKey: 'your-api-key' }).then((res) => {
+   *   if (res.error) {
+   *     console.log('获取失败', res.error.code, res.error.message);
+   *     return;
+   *   }
+   *   console.log('经纬度', res.latitude, res.longitude);
+   * });
+   */
+  @report
+  getLocationByPlaceId(param) {
   }
 }
 const LocaleInstance = new ILocale();
